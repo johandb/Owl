@@ -123,7 +123,7 @@ int main()
 
 	OwlDesktop* deskTop = app.getDesktop();
 	OwlFrameWindow* mainWindow = new OwlFrameWindow(3, 3, 10, 10, "Main");
-	OwlWindow* w1 = new OwlWindow(15, 15, 5, 15, "w1");
+	OwlWindow* w1 = new OwlWindow(15, 15, 5, 15, "win1");
 	deskTop->insert(w1);
 	deskTop->insert(mainWindow);
 	app.run();
