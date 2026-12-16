@@ -47,9 +47,19 @@
 #define INCLUDE_OWLFRAMEWINDOW_H
 #endif
 
+#ifdef Uses_OwlLabel
+#define Uses_OwlWindow
+#define INCLUDE_OWLLABEL_H
+#endif
+
 #ifdef Uses_OwlMessageBox
 #define Uses_OwlFrameWindow
 #define INCLUDE_OWLMESSAGEBOX_H
+#endif
+
+#ifdef Uses_OwlInputLine
+#define Uses_OwlWindow
+#define INCLUDE_OWLINPUTLINE_H
 #endif
 
 #ifdef Uses_OwlMenubar
@@ -135,6 +145,14 @@
 
 #if defined(INCLUDE_OWLFRAMEWINDOW_H)
 #include <OwlFrameWindow.h>
+#endif
+
+#if defined(INCLUDE_OWLLABEL_H)
+#include <OwlLabel.h>
+#endif
+
+#if defined(INCLUDE_OWLINPUTLINE_H)
+#include <OwlInputLine.h>
 #endif
 
 #if defined(INCLUDE_OWLMESSAGEBOX_H)

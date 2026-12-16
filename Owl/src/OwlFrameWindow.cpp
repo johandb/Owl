@@ -29,7 +29,8 @@ void OwlFrameWindow::paint()
     OwlDisplay b;
     OwlDimension dimension = getDimensions();
     bool isSelected = getState(sfSelected);
-    attr_t frameAttr = isSelected ? cFrameSelect : getColor();
+    //attr_t frameAttr = isSelected ? cFrameSelect : getColor();
+    attr_t frameAttr = isSelected ? getColor() : COLOR_PAIR(4);
 
     int x = dimension.getX();
     int y = dimension.getY();

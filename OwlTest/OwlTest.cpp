@@ -16,6 +16,8 @@
 #define Uses_OwlMenubar
 #define Uses_OwlEvent
 #define Uses_OwlMessageBox
+#define Uses_OwlLabel
+#define Uses_OwlInputLine
 
 #include <Owl.h>
 
@@ -122,9 +124,20 @@ int main()
 	MyApp app(&env);
 
 	OwlDesktop* deskTop = app.getDesktop();
-	OwlFrameWindow* mainWindow = new OwlFrameWindow(3, 3, 10, 10, "Main");
-	OwlWindow* w1 = new OwlWindow(15, 15, 5, 15, "win1");
-	deskTop->insert(w1);
+
+	OwlFrameWindow* mainWindow = new OwlFrameWindow(3, 3, 10, 40, "Main");
+
+	OwlInputLine* nameInput = new OwlInputLine(12, 2, 22);
+	nameInput->setData("Johan");
+
+	OwlInputLine* cityInput = new OwlInputLine(12, 4, 22);
+	cityInput->setData("Rotterdam");
+
+	mainWindow->insert(new OwlLabel(2, 2, "~N~aam:", nameInput));
+	mainWindow->insert(nameInput);
+	mainWindow->insert(new OwlLabel(2, 4, "~S~tad:", cityInput));
+	mainWindow->insert(cityInput);
+
 	deskTop->insert(mainWindow);
 	app.run();
 
