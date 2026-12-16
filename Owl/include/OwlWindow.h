@@ -1,0 +1,109 @@
+//-----------------------------------------------------------------------------------
+// Program   : OwlWindow.h
+//
+// Doel      : Interface for the OwlWindow class
+//
+// Author    : Johan den Boer
+//
+// Created on : 20 mei 2009, 20:27
+//-----------------------------------------------------------------------------------
+
+#if defined(Uses_OwlWindow) && !defined( __OwlWindow)
+#define __OwlWindow
+
+#include <string>
+#include <list>
+
+//-----------------------------------------------------------------------------------
+namespace owl
+{
+
+class OwlEvent;
+
+const int
+	sfVisible = 0x001,
+	sfActive = 0x002,
+	sfSelected = 0x004,
+	sfFocused = 0x008,
+	sfDragging = 0x010,
+	sfDisabled = 0x020,
+	sfModal = 0x040,
+    sfSelectable = 0x080,
+    sfDefault = 0x400
+	;
+
+//-------------------------------------------------------------------------------
+class OwlWindowAttr
+{
+
+private:
+    std::string title;
+    OwlDimension dimension;
+    attr_t* buf;
+    attr_t color;
+    attr_t frameColor;
+	int state;
+
+    friend class OwlWindow;
+};
+
+//--------------------------------------------------------------------
+typedef std::list<OwlWindow*> OwlWindowList;
+typedef OwlWindowList::const_iterator WL;
+
+//-------------------------------------------------------------------------------
+class OwlWindow
+{
+public:
+    OwlWindow();
+	OwlWindow(OwlDimension dim, std::string title = "");
+    OwlWindow(int x, int y, int h, int w, std::string title = "");
+    virtual ~OwlWindow();
+
+    virtual void paint();
+	void insert(OwlWindow* child);
+    void remove(OwlWindow* child);
+
+    virtual void handleEvent(OwlEvent* event);
+
+    void select();
+    OwlWindow* selectNext();
+    void setState(int aState, bool enable);
+    bool getState(int aState) const;
+
+    void endModal(int command);
+    int getModalResult() const;
+    bool isModalRunning() const;
+    void setModalRunning(bool running);
+
+	std::string toString() const;
+
+    // Getters
+    OwlDimension getDimensions() const;
+    std::string getTitle() const;
+    attr_t getColor() const;
+    attr_t getFrameColor() const;
+    void OwlWindow::setDimensions(const OwlDimension& dim);
+
+    // Setters
+    void setColor(const attr_t color);
+	void setTitle(const std::string title);
+
+protected:
+    void saveWindow();
+    void restoreWindow();
+    void initialize(int x, int y, int h, int w, std::string title);
+
+    OwlWindowAttr winattr;
+	OwlWindow* parent;
+	OwlWindowList childList;
+    OwlWindow* current;
+
+    bool modalRunning;
+    int modalResult;
+};
+
+}
+
+#endif
+

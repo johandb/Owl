@@ -1,0 +1,338 @@
+//-----------------------------------------------------------------------------------
+// Program    : OwlWindow.cpp
+//
+// Doel       : Implementation for OwlWindow class
+//
+// Author     : Johan den Boer
+//
+// Created on : 20 mei 2009, 20:27
+//-----------------------------------------------------------------------------------
+
+//-----------------------------------------------------------------------------------
+#define Uses_OwlWindow
+#define Uses_OwlEvent
+
+#include <Owl.h>
+#include <algorithm>
+
+using namespace owl;
+
+//-----------------------------------------------------------------------------------
+OwlWindow::OwlWindow()
+{
+	initialize(0, 0, 0, 0, "");
+}
+
+//-----------------------------------------------------------------------------------
+OwlWindow::OwlWindow(int x, int y, int h, int w, std::string title)
+{
+	initialize(x, y, h, w, title);
+}
+
+//-----------------------------------------------------------------------------------
+OwlWindow::OwlWindow(OwlDimension dim, std::string title)
+{
+	initialize(dim.getX(), dim.getY(), dim.getHeight(), dim.getWidth(), title);
+}
+
+//-----------------------------------------------------------------------------------
+OwlWindow::~OwlWindow()
+{
+	OWL_DEBUG("OwlWindow::~OwlWindow() : " << getTitle());
+
+	// Cleanup child list
+	for (WL w = childList.begin(); w != childList.end(); ++w) {
+		OwlWindow* win = (*w);
+		OWL_DEBUG("Cleanup window : " << win->getTitle());
+		win->restoreWindow();
+		if (win->winattr.buf) {
+			OWL_DEBUG("OwlWindow::~OwlWindow() : delete winattr.buf");
+			delete[] win->winattr.buf;
+		}
+		delete win;
+	}
+}
+
+//--------------------------------------------------------------------
+void OwlWindow::initialize(int x, int y, int h, int w, std::string title)
+{
+	parent = 0;
+	current = 0; 
+	modalResult = 0;
+	modalRunning = 0;
+
+	winattr.title = title;
+	winattr.dimension.setX(x);
+	winattr.dimension.setY(y); 
+	winattr.dimension.setHeigth(h);
+	winattr.dimension.setWidth(w);
+	winattr.color = cWindow;
+	winattr.state = 0; 
+	winattr.buf = new attr_t[(h + 1) * (w + 1)];
+	setState(sfSelectable, true);
+
+	saveWindow();
+}
+
+//--------------------------------------------------------------------
+void OwlWindow::saveWindow()
+{
+    OwlDisplay d;
+    OwlDimension dimension = winattr.dimension;
+    attr_t* ptr = winattr.buf;
+
+    for (int y = 0; y <= dimension.getHeight(); y++)
+    {
+        for (int x = 0; x < dimension.getWidth(); x++)
+        {
+            *ptr++ = d.getCharAt(dimension.getY() + y, dimension.getX() + x);
+        }
+    }
+}
+
+//--------------------------------------------------------------------
+void OwlWindow::restoreWindow()
+{
+    OwlDisplay b;
+    OwlDimension dimension = winattr.dimension;
+    attr_t* ptr = winattr.buf;
+
+    for (int y = 0; y <= dimension.getHeight(); y++)
+    {
+        for (int x = 0; x < dimension.getWidth(); x++)
+        {
+            b.putChar(dimension.getY() + y, dimension.getX() + x, *ptr++);
+        }
+    }
+    b.show();
+}
+
+//-----------------------------------------------------------------------------------
+void OwlWindow::handleEvent(OwlEvent* event)
+{
+	// 1. Stuur het event eerst door naar het actieve child-venster
+	if (current != nullptr)
+	{
+		current->handleEvent(event);
+	}
+
+	// 2. Als het event nog niet is afgehandeld, vang TAB op
+	if (event->eventType == keyEvent && event->key == kbTab)
+	{
+		if (selectNext() != nullptr)
+		{
+			event->clear();
+		}
+	}
+}
+
+//--------------------------------------------------------------------
+void OwlWindow::insert(OwlWindow* child)
+{
+	child->parent = this;
+	childList.push_back(child);
+
+	// Alleen selecteren als het child daadwerkelijk selecteerbaar is (geen Background/Menubar)
+	if (child->getState(sfSelectable))
+	{
+		child->select();
+	}
+}
+
+//--------------------------------------------------------------------
+void OwlWindow::remove(OwlWindow* child)
+{
+	if (child == nullptr)
+		return;
+
+	childList.remove(child);
+	child->parent = nullptr;
+
+	// Als het verwijderde venster het actieve venster was, herstel de focus
+	if (current == child)
+	{
+		current = nullptr;
+
+		// Zoek van achter naar voren (hoogste Z-order) het vorige selecteerbare venster
+		for (auto rit = childList.rbegin(); rit != childList.rend(); ++rit)
+		{
+			OwlWindow* prev = *rit;
+			if (prev != nullptr && prev->getState(sfSelectable))
+			{
+				prev->select();
+				break;
+			}
+		}
+	}
+}
+
+//--------------------------------------------------------------------
+void OwlWindow::select()
+{
+	if (parent != nullptr)
+	{
+		// Deselecteer het huidige actieve venster bij de parent
+		if (parent->current != nullptr && parent->current != this)
+		{
+			parent->current->setState(sfSelected | sfFocused, false);
+		}
+
+		// Maak dit venster het nieuwe actieve venster
+		parent->current = this;
+		setState(sfSelected | sfFocused, true);
+
+		// Optioneel: breng het venster naar de voorgrond (achteraan in childList)
+		parent->childList.remove(this);
+		parent->childList.push_back(this);
+	}
+}
+
+//--------------------------------------------------------------------
+OwlWindow* OwlWindow::selectNext()
+{
+	if (childList.empty())
+		return nullptr;
+
+	auto startIt = std::find(childList.begin(), childList.end(), current);
+	auto it = startIt;
+
+	// Loop maximaal één keer de hele lijst door op zoek naar het volgende selecteerbare venster
+	for (size_t i = 0; i < childList.size(); ++i)
+	{
+		if (it == childList.end())
+			it = childList.begin();
+		else
+		{
+			++it;
+			if (it == childList.end())
+				it = childList.begin();
+		}
+
+		OwlWindow* candidate = *it;
+		if (candidate != nullptr && candidate->getState(sfSelectable))
+		{
+			candidate->select();
+			return candidate;
+		}
+	}
+	return nullptr;
+}
+
+//--------------------------------------------------------------------
+void OwlWindow::setState(int aState, bool enable)
+{
+	if (enable)
+		winattr.state |= aState;
+	else
+		winattr.state &= ~aState;
+}
+
+//--------------------------------------------------------------------
+bool OwlWindow::getState(int aState) const
+{
+	return (winattr.state & aState) != 0;
+}
+
+//--------------------------------------------------------------------
+void OwlWindow::setModalRunning(bool running)
+{
+	modalRunning = running;
+}
+
+//--------------------------------------------------------------------
+void OwlWindow::paint()
+{
+	OwlDisplay b;
+	OwlDimension dimension = winattr.dimension;
+	OWL_DEBUG("OwlWindow::paint : " << getTitle() << " - "
+			<< "y = " << dimension.getY() << ", "
+			<< "x = " << dimension.getX() << ", "
+			<< "h = " << dimension.getHeight() << ", "
+			<< "w = " << dimension.getWidth() << ", "
+			<< "color = " << getColor());
+	b.moveChar(kbSpace, 0, dimension.getWidth(), getColor());
+	b.writeLine(dimension.getY(), dimension.getX(), dimension.getWidth(), dimension.getHeight());
+	
+	// Paint sub views
+	for (WL w = childList.begin(); w != childList.end(); ++w) {
+		OwlWindow* win = (*w);
+		win->paint();
+	}
+}
+
+//--------------------------------------------------------------------
+void OwlWindow::endModal(int command)
+{
+	modalResult = command;
+	modalRunning = false;
+}
+
+//--------------------------------------------------------------------
+int OwlWindow::getModalResult() const { return modalResult; }
+
+//--------------------------------------------------------------------
+bool OwlWindow::isModalRunning() const { return modalRunning; }
+
+//--------------------------------------------------------------------
+OwlDimension OwlWindow::getDimensions() const
+{
+    return winattr.dimension;
+}
+
+//--------------------------------------------------------------------
+std::string OwlWindow::getTitle() const
+{
+    return winattr.title;
+}
+
+//--------------------------------------------------------------------
+void OwlWindow::setTitle(const std::string title)
+{
+	winattr.title = title;
+}
+
+//--------------------------------------------------------------------
+attr_t OwlWindow::getColor() const
+{
+    return winattr.color;
+}
+
+//--------------------------------------------------------------------
+void OwlWindow::setDimensions(const OwlDimension& dim)
+{
+	winattr.dimension = dim;
+}
+
+//--------------------------------------------------------------------
+void OwlWindow::setColor(const attr_t color)
+{
+    winattr.color = color;
+}
+
+//--------------------------------------------------------------------
+attr_t OwlWindow::getFrameColor() const
+{
+    return winattr.frameColor;
+}
+
+//--------------------------------------------------------------------
+std::string OwlWindow::toString() const
+{
+	std::stringstream ss;
+
+	ss << getTitle() << " : ";
+	for (WL w = childList.begin(); w != childList.end(); ++w) {
+		OwlWindow* win = (*w);
+		OwlDimension dim = win->getDimensions();
+		if (w != childList.begin()) {
+			ss << ", ";
+		}
+		ss << "[title = " << win->getTitle() 
+		   << ", x = " << dim.getX() 
+		   << ", y = " << dim.getY() 
+		   << ", h = " << dim.getHeight()
+		   << ", w = " << dim.getWidth()
+		   << "]";
+	}
+	return ss.str();
+}

@@ -1,0 +1,180 @@
+//--------------------------------------------------------------------
+// File		  : OwlDisplay.cpp
+//
+// Purpose	  : Implementation for OwlDisplay class
+//
+// Author	  : Johan den Boer
+//
+// Created on : 20 mei 2009, 20:27
+//--------------------------------------------------------------------
+
+//--------------------------------------------------------------------
+#define Uses_OwlDisplay
+
+#include <Owl.h>
+
+using namespace owl;
+
+bool OwlDisplay::initialized = false;
+
+//--------------------------------------------------------------------
+void OwlDisplay::init()
+{
+    if (!initialized)
+    {
+        initscr();
+        keypad(stdscr, TRUE);
+        raw();
+        noecho();
+
+        nodelay(stdscr, FALSE);
+        start_color();
+
+        init_pair(1, cBlack, cGreen);
+        init_pair(2, cYellow, cCyan);
+        init_pair(3, cYellow, cBlue);
+        init_pair(4, cWhite, cBlue);
+        init_pair(5, cRed, cGreen);
+        init_pair(6, cBlack, cWhite);
+        init_pair(7, cRed, cWhite);
+        init_pair(8, cWhite, cRed);
+
+        OWL_DEBUG("OwlDisplay::initialize - completed");
+
+        initialized = true;
+    }
+}
+
+//--------------------------------------------------------------------
+void OwlDisplay::terminate()
+{
+    if (initialized)
+    {
+        endwin();
+    }
+    initialized = false;
+}
+
+//--------------------------------------------------------------------
+int OwlDisplay::getKey()
+{
+    int key;
+
+    key = getch();
+    return key;
+}
+
+//--------------------------------------------------------------------
+int OwlDisplay::getLines() const
+{
+    return LINES;
+}
+
+//--------------------------------------------------------------------
+int OwlDisplay::getCols() const
+{
+    return COLS;
+}
+
+//--------------------------------------------------------------------
+void OwlDisplay::show()
+{
+    refresh();
+}
+
+//--------------------------------------------------------------------
+void OwlDisplay::moveTo(int y, int x)
+{
+    move(y, x);
+}
+
+//--------------------------------------------------------------------
+attr_t OwlDisplay::getCharAt(int y, int x)
+{
+    attr_t ch;
+
+    ch = mvinch(y, x);
+    return ch;
+}
+
+//--------------------------------------------------------------------
+void OwlDisplay::putChar(int y, int x, attr_t ch)
+{
+    mvaddch(y, x, ch);
+}
+
+//--------------------------------------------------------------------
+void OwlDisplay::moveChar(attr_t ch, int pos, int len, attr_t attr)
+{
+    while (len--)
+    {
+        data[pos] &= ~A_ATTRIBUTES;
+        data[pos++] = (ch | attr);
+    }
+}
+
+//--------------------------------------------------------------------
+void OwlDisplay::moveBuf(const char *buf, int pos, int bpos,
+        int len, attr_t attr, attr_t asel)
+{
+    bool flag = true;
+
+    while (bpos < len)
+    {
+        if (buf[pos] == '\0')
+        {
+            flag = false;
+        }
+        data[bpos] &= ~A_ATTRIBUTES;
+        if (flag)
+        {
+            if (buf[pos] == KEY_HOT)
+            {
+                pos++;
+                data[bpos] = (buf[pos] | asel);
+            } else
+            {
+                data[bpos] = (buf[pos] | attr);
+            }
+        } else
+        {
+            data[bpos] = (' ' | attr);
+        }
+        pos++;
+        bpos++;
+    }
+}
+
+//--------------------------------------------------------------------
+void OwlDisplay::moveStr(const std::string& str, int pos, attr_t attr)
+{
+    for (size_t i = 0; i < str.length() && (pos + static_cast<int>(i)) < maxDataBuffer; i++)
+    {
+        data[pos + i] &= ~A_ATTRIBUTES;
+        data[pos + i] = (static_cast<unsigned char>(str[i]) | attr);
+    }
+}
+
+//--------------------------------------------------------------------
+void OwlDisplay::writeLine(int y, int x, int len, int count)
+{
+    for (int i = 0; i < count; i++)
+    {
+        for (int pos = 0; pos < len; pos++)
+        {
+            writeChar(y + i, x + pos, data[pos], 1);
+        }
+    }
+
+}
+
+//--------------------------------------------------------------------
+void OwlDisplay::writeChar(int y, int x, attr_t ch, int len)
+{
+    while (len--)
+    {
+        mvaddch(y, x, ch);
+    }
+}
+
+

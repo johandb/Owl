@@ -1,0 +1,32 @@
+16-12-2026@11:59:22 Info  - OwlLogger::initialize - completed
+16-12-2026@11:59:22 Debug - OwlDisplay::initialize - completed
+16-12-2026@11:59:22 Debug - OwlDesktop::initialize lines = 30, cols = 120
+16-12-2026@11:59:22 Debug - Owldesktop initialize completed
+16-12-2026@11:59:22 Debug - OwlApplication::initialize completed
+16-12-2026@11:59:22 Debug - OwlWindow::paint : Desktop - y = 0, x = 0, h = 30, w = 120, color = 58720256
+16-12-2026@11:59:22 Debug - OwlWindow::paint : w1 - y = 15, x = 15, h = 5, w = 15, color = 58720256
+16-12-2026@11:59:23 Debug - OwlWindow::paint : Desktop - y = 0, x = 0, h = 30, w = 120, color = 58720256
+16-12-2026@11:59:23 Debug - OwlWindow::paint : w1 - y = 15, x = 15, h = 5, w = 15, color = 58720256
+16-12-2026@11:59:24 Debug - OwlWindow::paint : Desktop - y = 0, x = 0, h = 30, w = 120, color = 58720256
+16-12-2026@11:59:24 Debug - OwlWindow::paint : w1 - y = 15, x = 15, h = 5, w = 15, color = 58720256
+16-12-2026@11:59:35 Debug - OwlWindow::paint : Desktop - y = 0, x = 0, h = 30, w = 120, color = 58720256
+16-12-2026@11:59:35 Debug - OwlWindow::paint : w1 - y = 15, x = 15, h = 5, w = 15, color = 58720256
+16-12-2026@11:59:35 Debug - OwlWindow::~OwlWindow() : Info
+16-12-2026@11:59:35 Debug - OwlWindow::paint : Desktop - y = 0, x = 0, h = 30, w = 120, color = 58720256
+16-12-2026@11:59:35 Debug - OwlWindow::paint : w1 - y = 15, x = 15, h = 5, w = 15, color = 58720256
+16-12-2026@11:59:35 Debug - OwlWindow::paint : Desktop - y = 0, x = 0, h = 30, w = 120, color = 58720256
+16-12-2026@11:59:35 Debug - OwlWindow::paint : w1 - y = 15, x = 15, h = 5, w = 15, color = 58720256
+16-12-2026@11:59:37 Debug - OwlWindow::paint : Desktop - y = 0, x = 0, h = 30, w = 120, color = 58720256
+16-12-2026@11:59:37 Debug - OwlWindow::paint : w1 - y = 15, x = 15, h = 5, w = 15, color = 58720256
+16-12-2026@11:59:37 Debug - OwlWindow::~OwlWindow() : 
+16-12-2026@11:59:37 Debug - OwlWindow::~OwlWindow() : Desktop
+16-12-2026@11:59:37 Debug - Cleanup window : 
+16-12-2026@11:59:37 Debug - OwlWindow::~OwlWindow() : delete winattr.buf
+16-12-2026@11:59:37 Debug - OwlWindow::~OwlWindow() : 
+16-12-2026@11:59:37 Debug - Cleanup window : w1
+16-12-2026@11:59:37 Debug - OwlWindow::~OwlWindow() : delete winattr.buf
+16-12-2026@11:59:37 Debug - OwlWindow::~OwlWindow() : w1
+16-12-2026@11:59:37 Debug - Cleanup window : Main
+16-12-2026@11:59:37 Debug - OwlWindow::~OwlWindow() : delete winattr.buf
+16-12-2026@11:59:37 Debug - OwlWindow::~OwlWindow() : Main
+16-12-2026@11:59:37 Debug - OwlApplication::~OwlApplication - shutdown
