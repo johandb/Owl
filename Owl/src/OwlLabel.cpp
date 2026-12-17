@@ -18,7 +18,8 @@ using namespace owl;
 OwlLabel::OwlLabel(int x, int y, const std::string& text, OwlWindow* link)
     : OwlWindow(x, y, 1, static_cast<int>(text.length()), ""), text(text), link(link)
 {
-    setState(sfSelectable, false); // Een label mag geen focus krijgen met TAB
+    setState(sfSelectable, false); 
+    setState(sfTopLevel, false);
     setColor(cWindow);
 }
 

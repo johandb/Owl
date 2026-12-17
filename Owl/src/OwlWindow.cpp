@@ -356,3 +356,64 @@ std::string OwlWindow::toString() const
 	}
 	return ss.str();
 }
+
+//--------------------------------------------------------------------
+size_t OwlWindow::dataSize() const
+{
+	size_t total = 0;
+	for (WL it = childList.begin(); it != childList.end(); ++it)
+	{
+		if (*it != nullptr)
+		{
+			total += (*it)->dataSize();
+		}
+	}
+	return total;
+}
+
+//--------------------------------------------------------------------
+void OwlWindow::getRecord(void* rec)
+{
+	if (rec == nullptr)
+	{
+		return;
+	}
+
+	char* ptr = static_cast<char*>(rec);
+	for (WL it = childList.begin(); it != childList.end(); ++it)
+	{
+		if (*it != nullptr)
+		{
+			size_t sz = (*it)->dataSize();
+			if (sz > 0)
+			{
+				(*it)->getRecord(ptr);
+				ptr += sz;
+			}
+		}
+	}
+}
+
+//--------------------------------------------------------------------
+void OwlWindow::setRecord(const void* rec)
+{
+	if (rec == nullptr)
+	{
+		return;
+	}
+
+	const char* ptr = static_cast<const char*>(rec);
+	for (WL it = childList.begin(); it != childList.end(); ++it)
+	{
+		if (*it != nullptr)
+		{
+			size_t sz = (*it)->dataSize();
+			if (sz > 0)
+			{
+				(*it)->setRecord(ptr);
+				ptr += sz;
+			}
+		}
+	}
+}
+

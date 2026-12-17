@@ -21,6 +21,7 @@ OwlButton::OwlButton(int x, int y, int width, const std::string& title, int comm
     : OwlWindow(x, y, 1, width, title), command(command), defaultBtn(isDefault)
 {
     setState(sfSelectable, true);
+    setState(sfTopLevel, false);
     if (isDefault)
     {
         setState(sfDefault, true);

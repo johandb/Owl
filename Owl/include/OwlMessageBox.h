@@ -6,9 +6,6 @@
 namespace owl
 {
 
-    const int cmOK = 10;
-    const int cmCancel = 11;
-
     class OwlMessageBox : public OwlFrameWindow
     {
     public:

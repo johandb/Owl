@@ -90,6 +90,10 @@ public:
     void setColor(const attr_t color);
 	void setTitle(const std::string title);
 
+    virtual size_t dataSize() const;
+    virtual void getRecord(void* rec);
+    virtual void setRecord(const void* rec);
+
 protected:
     void saveWindow();
     void restoreWindow();

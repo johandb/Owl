@@ -43,6 +43,11 @@
 #define INCLUDE_OWLBACKGROUND_H
 #endif
 
+#ifdef Uses_OwlDialog
+#define Uses_OwlFrameWindow
+#define INCLUDE_OWLDIALOG_H
+#endif
+
 #ifdef Uses_OwlFrameWindow
 #define INCLUDE_OWLFRAMEWINDOW_H
 #endif
@@ -55,6 +60,11 @@
 #ifdef Uses_OwlButton
 #define Uses_OwlWindow
 #define INCLUDE_OWLBUTTON_H
+#endif
+
+#ifdef Uses_OwlList
+#define Uses_OwlList
+#define INCLUDE_OWLLIST_H
 #endif
 
 #ifdef Uses_OwlMessageBox
@@ -152,8 +162,16 @@
 #include <OwlFrameWindow.h>
 #endif
 
+#if defined(INCLUDE_OWLDIALOG_H)
+#include <OwlDialog.h>
+#endif
+
 #if defined(INCLUDE_OWLLABEL_H)
 #include <OwlLabel.h>
+#endif
+
+#if defined(INCLUDE_OWLLIST_H)
+#include <OwlList.h>
 #endif
 
 #if defined(INCLUDE_OWLINPUTLINE_H)

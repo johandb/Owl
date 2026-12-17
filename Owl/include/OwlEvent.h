@@ -14,6 +14,8 @@
 
 namespace owl
 {
+    const int cmOK = 10;
+    const int cmCancel = 11;
 
     enum EventType { noEvent, keyEvent, commandEvent };
 

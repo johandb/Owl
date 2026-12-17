@@ -26,6 +26,10 @@ namespace owl
         void setData(const std::string& text);
         std::string getData() const;
 
+        virtual size_t dataSize() const override;
+        virtual void getRecord(void* rec) override;
+        virtual void setRecord(const void* rec) override;
+
     private:
         std::string data;
         int maxLen;

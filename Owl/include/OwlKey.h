@@ -21,6 +21,7 @@
 #define kbKeyEnter  KEY_ENTER       // Enter
 #define kbSpace     ' '             // Space
 #define kbTilde		'~'				// Tilde
+#define kbMark      'X'             // Mark
 
 #define kbNextPage	KEY_NPAGE		// next page
 #define kbPrevPage	KEY_PPAGE		// previous page

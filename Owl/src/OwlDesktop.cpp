@@ -91,14 +91,16 @@ void OwlDesktop::show()
 }
 
 //--------------------------------------------------------------------
-int OwlDesktop::execView(OwlWindow* view)
+int OwlDesktop::execView(OwlWindow* view, bool autoDelete)
 {
     if (!view) return 0;
 
     view->setState(sfModal, true);
-    view->setModalRunning(true); // (of via een setter startModal())
+    view->setModalRunning(true);
     insert(view);
     show();
+
+    flushinp();
 
     OwlEvent event;
     OwlApplication* app = OwlApplication::getInstance();
@@ -108,7 +110,6 @@ int OwlDesktop::execView(OwlWindow* view)
         app->getEvent(&event);
         if (event.eventType != noEvent)
         {
-            // Stuur events ALLEEN naar het modale venster (de rest is geblokkeerd)
             view->handleEvent(&event);
             event.clear();
             show();
@@ -116,10 +117,11 @@ int OwlDesktop::execView(OwlWindow* view)
     }
 
     int result = view->getModalResult();
-
-    // Verwijder het modale venster uit de desktop en ruim het op
-    desktop->remove(view); // (zie hieronder)
-    delete view;
+    desktop->remove(view);
+    if (autoDelete)
+    {
+        delete view;
+    }
     show();
 
     return result;
@@ -140,6 +142,13 @@ int OwlDesktop::desktopWidth() const
 //--------------------------------------------------------------------
 void OwlDesktop::handleEvent(OwlEvent* event)
 {
+    // 0. Als de menubalk openstaat (na F10), krijgt die exclusief het event
+    if (menuBar && menuBar->getState(sfSelected))
+    {
+        menuBar->handleEvent(event);
+        return;
+    }
+
     // 1. Stuur het event eerst naar het actieve venster op de desktop
     if (desktop)
     {

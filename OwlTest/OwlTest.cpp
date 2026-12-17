@@ -18,7 +18,9 @@
 #define Uses_OwlMessageBox
 #define Uses_OwlLabel
 #define Uses_OwlInputLine
+#define Uses_OwlList
 #define Uses_OwlButton
+#define Uses_OwlDialog
 
 #include <Owl.h>
 
@@ -37,12 +39,21 @@ const int cmCopy = 6;
 const int cmDelete = 7;
 const int cmAbout = 9;
 
+const int cmBrowse = 30;
+
 // Button values
 const int cmShowGreeting = 20;
 
+struct OpenFileData
+{
+	std::string fileName;
+	std::string filter;
+	std::string selectedCity;
+};
+
 class MyApp : public OwlApplication
 {
-public :
+public:
 	MyApp(OwlEnvironment* env);
 	virtual ~MyApp();
 
@@ -56,7 +67,7 @@ private:
 };
 
 MyApp::MyApp(OwlEnvironment* env)
-	  : OwlApplication(env)
+	: OwlApplication(env)
 {
 	nameInput = new OwlInputLine(12, 2, 22);
 	nameInput->setData("Johan");
@@ -71,11 +82,8 @@ MyApp::~MyApp()
 
 void MyApp::handleEvent(OwlEvent* event)
 {
-	// 1. Laat de basisklasse (OwlApplication) het event eerst verwerken.
-	//    Dit stuurt het event door naar de desktop en de menubalk.
 	OwlApplication::handleEvent(event);
 
-	// 2. Controleer of er een commando-event is teruggekomen (bijv. na Enter of sneltoets in het menu)
 	if (event->eventType == commandEvent)
 	{
 		switch (event->command)
@@ -86,10 +94,56 @@ void MyApp::handleEvent(OwlEvent* event)
 			event->clear();
 			break;
 
-		case cmFileOpen: // Commando 2 ("~O~pen...")
-			messageBox("Info", "Open File is nog niet geimplementeerd.");
+		case cmFileOpen:
+		{
+			OpenFileData data;
+			data.fileName = "test.txt";
+			data.filter = "*.cpp";
+			data.selectedCity = cityInput->getData();
+
+			OwlDialog* dlg = new OwlDialog(17, 46, "Open bestand");
+			OwlInputLine* fileInput = new OwlInputLine(14, 2, 28);
+			OwlInputLine* filterInput = new OwlInputLine(14, 4, 28);
+			OwlList* cityList = new OwlList(
+				14, 6, 28, 5,
+				OwlListSelectionMode::Multi,
+				OwlListRecordType::Text
+			);
+			cityList->setItems({
+				"Amsterdam",
+				"Rotterdam",
+				"Utrecht",
+				"Den Haag",
+				"Eindhoven",
+				"Groningen"
+				});
+
+			// Enter op een lijstregel neemt de gekozen stad over in fileInput
+			cityList->setOnActivate([fileInput](int index, const std::string& text) {
+				(void)index;
+				fileInput->setRecord(&text);
+			});
+
+			dlg->insert(new OwlLabel(2, 2, "~B~estand:", fileInput));
+			dlg->insert(fileInput);
+			dlg->insert(new OwlLabel(2, 4, "~F~ilter:", filterInput));
+			dlg->insert(filterInput);
+			dlg->insert(new OwlLabel(2, 6, "~S~tad:", cityList));
+			dlg->insert(cityList);
+			dlg->insert(new OwlButton(4, 13, 11, "~O~K", cmOK, true));
+			dlg->insert(new OwlButton(17, 13, 12, "~B~lader", cmBrowse));
+			dlg->insert(new OwlButton(31, 13, 12, "~C~ancel", cmCancel));
+
+			int result = execDialog(dlg, &data);
+			if (result == cmOK)
+			{
+				std::string summary = data.fileName + " (" + data.filter + ") - " + data.selectedCity;
+				OWL_DEBUG("summary: " << summary);
+				messageBox("Gekozen", summary);
+			}
 			event->clear();
 			break;
+		}
 
 		case cmChangeDir:
 			messageBox("Info", "Change dir is nog niet geimplementeerd.");
@@ -160,6 +214,5 @@ int main()
 	app.init();
 	app.run();
 
-    return 0;
+	return 0;
 }
-

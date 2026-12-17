@@ -145,6 +145,7 @@
   <ItemGroup>
     <ClInclude Include="include\OwlBackground.h" />
     <ClInclude Include="include\OwlButton.h" />
+    <ClInclude Include="include\OwlDialog.h" />
     <ClInclude Include="include\OwlEvent.h" />
     <ClInclude Include="include\OwlFrameWindow.h" />
     <ClInclude Include="include\Owl.h" />
@@ -158,6 +159,7 @@
     <ClInclude Include="include\OwlInputLine.h" />
     <ClInclude Include="include\OwlKey.h" />
     <ClInclude Include="include\OwlLabel.h" />
+    <ClInclude Include="include\OwlList.h" />
     <ClInclude Include="include\OwlLogger.h" />
     <ClInclude Include="include\OwlMenubar.h" />
     <ClInclude Include="include\OwlMessageBox.h" />
@@ -170,12 +172,14 @@
     <ClCompile Include="src\OwlButton.cpp" />
     <ClCompile Include="src\OwlConfig.cpp" />
     <ClCompile Include="src\OwlDesktop.cpp" />
+    <ClCompile Include="src\OwlDialog.cpp" />
     <ClCompile Include="src\OwlDimension.cpp" />
     <ClCompile Include="src\OwlDisplay.cpp" />
     <ClCompile Include="src\OwlException.cpp" />
     <ClCompile Include="src\OwlFrameWindow.cpp" />
     <ClCompile Include="src\OwlInputLine.cpp" />
     <ClCompile Include="src\OwlLabel.cpp" />
+    <ClCompile Include="src\OwlList.cpp" />
     <ClCompile Include="src\OwlLogger.cpp" />
     <ClCompile Include="src\OwlMenubar.cpp" />
     <ClCompile Include="src\OwlMessageBox.cpp" />

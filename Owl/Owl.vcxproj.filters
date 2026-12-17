@@ -78,6 +78,12 @@
     <ClInclude Include="include\OwlButton.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="include\OwlDialog.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\OwlList.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\OwlConfig.cpp">
@@ -123,6 +129,12 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\OwlButton.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\OwlDialog.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\OwlList.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>

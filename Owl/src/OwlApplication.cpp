@@ -144,7 +144,17 @@ void OwlApplication::getEvent(OwlEvent* event)
 //-----------------------------------------------------------------------------------
 void OwlApplication::handleEvent(OwlEvent* event)
 {
-    // 1. Geef het event eerst aan de desktop (die het doorgeeft aan menuBar en windows)
+    // 0. Als de menubalk open/geselecteerd is (bijv. na F10), krijgt die als eerste het event
+    if (menuBar != 0 && (menuBar->getState(sfSelected) || menuBar->getState(sfFocused)))
+    {
+        menuBar->handleEvent(event);
+        if (event->eventType == noEvent)
+        {
+            return;
+        }
+    }
+
+    // 1. Geef het event aan de desktop (die het doorgeeft aan menuBar en windows)
     if (deskTop)
     {
         deskTop->handleEvent(event);
@@ -153,7 +163,6 @@ void OwlApplication::handleEvent(OwlEvent* event)
     // 2. Vang onverwerkte events op applicatieniveau op
     if (event->eventType == keyEvent)
     {
-        // Bijvoorbeeld: sluit af bij ESC (27) of F10
         if (event->key == kbEsc)
         {
             running = false;
@@ -162,7 +171,6 @@ void OwlApplication::handleEvent(OwlEvent* event)
     }
     else if (event->eventType == commandEvent)
     {
-        // Als een menu-item bijv. commando 999 (cmQuit) heeft gegenereerd
         if (event->command == 999)
         {
             running = false;

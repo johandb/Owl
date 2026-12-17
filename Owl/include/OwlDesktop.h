@@ -35,7 +35,7 @@ public:
     void setMenubar(OwlMenubar* menuBar);
 
     void handleEvent(OwlEvent* event);
-    int execView(OwlWindow* view);
+    int execView(OwlWindow* view, bool autoDelete = true);
 
 private:
     void initialize();

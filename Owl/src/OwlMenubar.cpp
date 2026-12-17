@@ -310,9 +310,9 @@ void OwlMenubar::handleEvent(OwlEvent* event)
         if (event->key == KEY_F(10))
         {
             active = true;
+            setState(sfSelected, true);
             currentMenu = menus ? menus->getItems() : 0;
 
-            // Selecteer direct het eerste item in het uitklapmenu (indien aanwezig)
             if (currentMenu && currentMenu->subMenu)
             {
                 currentItem = currentMenu->subMenu->getItems();

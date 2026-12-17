@@ -21,26 +21,14 @@ OwlInputLine::OwlInputLine(int x, int y, int width, int maxLen)
     : OwlWindow(x, y, 1, width, ""), maxLen(maxLen), curPos(0), firstPos(0)
 {
     setState(sfSelectable, true);
-    setColor(cField); // COLOR_PAIR(6) | aBold uit OwlDisplay.h
+    setState(sfTopLevel, false);
+    setColor(cField); 
+
 }
 
 //-----------------------------------------------------------------------------------
 OwlInputLine::~OwlInputLine()
 {
-}
-
-//-----------------------------------------------------------------------------------
-void OwlInputLine::setData(const std::string& text)
-{
-    data = text.substr(0, maxLen);
-    curPos = static_cast<int>(data.length());
-    firstPos = 0;
-}
-
-//-----------------------------------------------------------------------------------
-std::string OwlInputLine::getData() const
-{
-    return data;
 }
 
 //-----------------------------------------------------------------------------------
@@ -101,11 +89,10 @@ void OwlInputLine::paint()
 //-----------------------------------------------------------------------------------
 void OwlInputLine::handleEvent(OwlEvent* event)
 {
-    if (event->eventType != keyEvent)
+    if (event->eventType != keyEvent || !getState(sfSelected))
     {
         return;
     }
-
     switch (event->key)
     {
     case kbLeft:
@@ -166,3 +153,39 @@ void OwlInputLine::handleEvent(OwlEvent* event)
         break;
     }
 }
+
+//-----------------------------------------------------------------------------------
+std::string OwlInputLine::getData() const
+{
+    return data;
+}
+
+//-----------------------------------------------------------------------------------
+void OwlInputLine::setData(const std::string& text)
+{
+    data = text.substr(0, static_cast<size_t>(maxLen));
+    curPos = static_cast<int>(data.length());
+    firstPos = 0;
+}
+
+size_t OwlInputLine::dataSize() const
+{
+    return sizeof(std::string);
+}
+
+void OwlInputLine::getRecord(void* rec)
+{
+    if (rec != nullptr)
+    {
+        *static_cast<std::string*>(rec) = data;
+    }
+}
+
+void OwlInputLine::setRecord(const void* rec)
+{
+    if (rec != nullptr)
+    {
+        setData(*static_cast<const std::string*>(rec));
+    }
+}
+
