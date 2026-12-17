@@ -168,11 +168,13 @@ void OwlInputLine::setData(const std::string& text)
     firstPos = 0;
 }
 
+//-----------------------------------------------------------------------------------
 size_t OwlInputLine::dataSize() const
 {
     return sizeof(std::string);
 }
 
+//-----------------------------------------------------------------------------------
 void OwlInputLine::getRecord(void* rec)
 {
     if (rec != nullptr)
@@ -181,11 +183,18 @@ void OwlInputLine::getRecord(void* rec)
     }
 }
 
+//-----------------------------------------------------------------------------------
 void OwlInputLine::setRecord(const void* rec)
 {
     if (rec != nullptr)
     {
         setData(*static_cast<const std::string*>(rec));
     }
+}
+
+//-----------------------------------------------------------------------------------
+size_t OwlInputLine::dataAlign() const
+{
+    return alignof(std::string);
 }
 

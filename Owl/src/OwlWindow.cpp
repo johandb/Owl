@@ -17,6 +17,19 @@
 
 using namespace owl;
 
+namespace
+{
+	size_t alignUp(size_t offset, size_t alignment)
+	{
+		if (alignment <= 1)
+		{
+			return offset;
+		}
+		size_t remainder = offset % alignment;
+		return (remainder == 0) ? offset : (offset + alignment - remainder);
+	}
+}
+
 //-----------------------------------------------------------------------------------
 OwlWindow::OwlWindow()
 {
@@ -358,17 +371,47 @@ std::string OwlWindow::toString() const
 }
 
 //--------------------------------------------------------------------
+size_t OwlWindow::dataAlign() const
+{
+	size_t maxAlign = 1;
+	for (WL it = childList.begin(); it != childList.end(); ++it)
+	{
+		if (*it != nullptr && (*it)->dataSize() > 0)
+		{
+			size_t a = (*it)->dataAlign();
+			if (a > maxAlign)
+			{
+				maxAlign = a;
+			}
+		}
+	}
+	return maxAlign;
+}
+
+//--------------------------------------------------------------------
 size_t OwlWindow::dataSize() const
 {
-	size_t total = 0;
+	size_t offset = 0;
+	size_t maxAlign = 1;
+
 	for (WL it = childList.begin(); it != childList.end(); ++it)
 	{
 		if (*it != nullptr)
 		{
-			total += (*it)->dataSize();
+			size_t sz = (*it)->dataSize();
+			if (sz > 0)
+			{
+				size_t a = (*it)->dataAlign();
+				if (a > maxAlign)
+				{
+					maxAlign = a;
+				}
+				offset = alignUp(offset, a);
+				offset += sz;
+			}
 		}
 	}
-	return total;
+	return alignUp(offset, maxAlign);
 }
 
 //--------------------------------------------------------------------
@@ -379,7 +422,9 @@ void OwlWindow::getRecord(void* rec)
 		return;
 	}
 
-	char* ptr = static_cast<char*>(rec);
+	char* base = static_cast<char*>(rec);
+	size_t offset = 0;
+
 	for (WL it = childList.begin(); it != childList.end(); ++it)
 	{
 		if (*it != nullptr)
@@ -387,8 +432,9 @@ void OwlWindow::getRecord(void* rec)
 			size_t sz = (*it)->dataSize();
 			if (sz > 0)
 			{
-				(*it)->getRecord(ptr);
-				ptr += sz;
+				offset = alignUp(offset, (*it)->dataAlign());
+				(*it)->getRecord(base + offset);
+				offset += sz;
 			}
 		}
 	}
@@ -402,7 +448,9 @@ void OwlWindow::setRecord(const void* rec)
 		return;
 	}
 
-	const char* ptr = static_cast<const char*>(rec);
+	const char* base = static_cast<const char*>(rec);
+	size_t offset = 0;
+
 	for (WL it = childList.begin(); it != childList.end(); ++it)
 	{
 		if (*it != nullptr)
@@ -410,10 +458,10 @@ void OwlWindow::setRecord(const void* rec)
 			size_t sz = (*it)->dataSize();
 			if (sz > 0)
 			{
-				(*it)->setRecord(ptr);
-				ptr += sz;
+				offset = alignUp(offset, (*it)->dataAlign());
+				(*it)->setRecord(base + offset);
+				offset += sz;
 			}
 		}
 	}
 }
-

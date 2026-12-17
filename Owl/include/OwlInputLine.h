@@ -27,6 +27,7 @@ namespace owl
         std::string getData() const;
 
         virtual size_t dataSize() const override;
+        virtual size_t dataAlign() const override;
         virtual void getRecord(void* rec) override;
         virtual void setRecord(const void* rec) override;
 

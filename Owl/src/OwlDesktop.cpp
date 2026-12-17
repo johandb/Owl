@@ -146,7 +146,14 @@ void OwlDesktop::handleEvent(OwlEvent* event)
     if (menuBar && menuBar->getState(sfSelected))
     {
         menuBar->handleEvent(event);
-        return;
+        if (!menuBar->getState(sfSelected) && event->eventType == noEvent)
+        {
+            return;
+        }
+        if (menuBar->getState(sfSelected))
+        {
+            return;
+        }
     }
 
     // 1. Stuur het event eerst naar het actieve venster op de desktop

@@ -91,6 +91,7 @@ public:
 	void setTitle(const std::string title);
 
     virtual size_t dataSize() const;
+    virtual size_t dataAlign() const;
     virtual void getRecord(void* rec);
     virtual void setRecord(const void* rec);
 

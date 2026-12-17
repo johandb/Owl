@@ -48,7 +48,7 @@ struct OpenFileData
 {
 	std::string fileName;
 	std::string filter;
-	std::string selectedCity;
+	std::vector<std::string> selectedCities;
 };
 
 class MyApp : public OwlApplication
@@ -99,7 +99,7 @@ void MyApp::handleEvent(OwlEvent* event)
 			OpenFileData data;
 			data.fileName = "test.txt";
 			data.filter = "*.cpp";
-			data.selectedCity = cityInput->getData();
+			data.selectedCities = { cityInput->getData() };
 
 			OwlDialog* dlg = new OwlDialog(17, 46, "Open bestand");
 			OwlInputLine* fileInput = new OwlInputLine(14, 2, 28);
@@ -118,7 +118,6 @@ void MyApp::handleEvent(OwlEvent* event)
 				"Groningen"
 				});
 
-			// Enter op een lijstregel neemt de gekozen stad over in fileInput
 			cityList->setOnActivate([fileInput](int index, const std::string& text) {
 				(void)index;
 				fileInput->setRecord(&text);
@@ -137,7 +136,20 @@ void MyApp::handleEvent(OwlEvent* event)
 			int result = execDialog(dlg, &data);
 			if (result == cmOK)
 			{
-				std::string summary = data.fileName + " (" + data.filter + ") - " + data.selectedCity;
+				std::string summary = data.fileName + " (" + data.filter + ")";
+				if (!data.selectedCities.empty())
+				{
+					summary += " [";
+					for (size_t i = 0; i < data.selectedCities.size(); ++i)
+					{
+						if (i > 0)
+						{
+							summary += ", ";
+						}
+						summary += data.selectedCities[i];
+					}
+					summary += "]";
+				}
 				OWL_DEBUG("summary: " << summary);
 				messageBox("Gekozen", summary);
 			}

@@ -369,6 +369,15 @@ void OwlList::handleEvent(OwlEvent* event)
 //-----------------------------------------------------------------------------------
 size_t OwlList::dataSize() const
 {
+    if (selectionMode == OwlListSelectionMode::Multi)
+    {
+        if (recordType == OwlListRecordType::Index)
+        {
+            return sizeof(std::vector<int>);
+        }
+        return sizeof(std::vector<std::string>);
+    }
+
     if (recordType == OwlListRecordType::Index)
     {
         return sizeof(int);
@@ -384,32 +393,27 @@ void OwlList::getRecord(void* rec)
         return;
     }
 
-    if (recordType == OwlListRecordType::Index)
+    if (selectionMode == OwlListSelectionMode::Multi)
     {
-        *static_cast<int*>(rec) = getSelectedIndex();
+        if (recordType == OwlListRecordType::Index)
+        {
+            *static_cast<std::vector<int>*>(rec) = getMarkedIndices();
+        }
+        else
+        {
+            *static_cast<std::vector<std::string>*>(rec) = getMarkedItems();
+        }
         return;
     }
 
-    if (selectionMode == OwlListSelectionMode::Multi)
+    if (recordType == OwlListRecordType::Index)
     {
-        std::vector<std::string> markedItems = getMarkedItems();
-        if (!markedItems.empty())
-        {
-            std::string joined;
-            for (size_t i = 0; i < markedItems.size(); ++i)
-            {
-                if (i > 0)
-                {
-                    joined += ", ";
-                }
-                joined += markedItems[i];
-            }
-            *static_cast<std::string*>(rec) = joined;
-            return;
-        }
+        *static_cast<int*>(rec) = getSelectedIndex();
     }
-
-    *static_cast<std::string*>(rec) = getSelectedItem();
+    else
+    {
+        *static_cast<std::string*>(rec) = getSelectedItem();
+    }
 }
 
 //-----------------------------------------------------------------------------------
@@ -417,6 +421,38 @@ void OwlList::setRecord(const void* rec)
 {
     if (rec == nullptr)
     {
+        return;
+    }
+
+    if (selectionMode == OwlListSelectionMode::Multi)
+    {
+        clearMarkedItems();
+
+        if (recordType == OwlListRecordType::Index)
+        {
+            const std::vector<int>& indices = *static_cast<const std::vector<int>*>(rec);
+            for (int idx : indices)
+            {
+                if (idx >= 0 && idx < static_cast<int>(marked.size()))
+                {
+                    marked[idx] = true;
+                }
+            }
+        }
+        else
+        {
+            const std::vector<std::string>& names = *static_cast<const std::vector<std::string>*>(rec);
+            for (const std::string& name : names)
+            {
+                for (size_t i = 0; i < items.size(); ++i)
+                {
+                    if (items[i] == name)
+                    {
+                        marked[i] = true;
+                    }
+                }
+            }
+        }
         return;
     }
 
@@ -429,3 +465,23 @@ void OwlList::setRecord(const void* rec)
         setSelectedItem(*static_cast<const std::string*>(rec));
     }
 }
+
+//-----------------------------------------------------------------------------------
+size_t OwlList::dataAlign() const
+{
+    if (selectionMode == OwlListSelectionMode::Multi)
+    {
+        if (recordType == OwlListRecordType::Index)
+        {
+            return alignof(std::vector<int>);
+        }
+        return alignof(std::vector<std::string>);
+    }
+
+    if (recordType == OwlListRecordType::Index)
+    {
+        return alignof(int);
+    }
+    return alignof(std::string);
+}
+

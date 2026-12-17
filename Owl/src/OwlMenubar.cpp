@@ -331,6 +331,7 @@ void OwlMenubar::handleEvent(OwlEvent* event)
         {
         case kbEsc: // ESC-toets: sluit het menu
             active = false;
+            setState(sfSelected, false);
             currentItem = 0;
             event->clear();
             break;
@@ -378,15 +379,15 @@ void OwlMenubar::handleEvent(OwlEvent* event)
         case KEY_ENTER: // Enter
             if (currentItem != 0 && currentItem->getCmd() != 0)
             {
-                // Sluit het menu
                 active = false;
+                setState(sfSelected, false);
 
-                // Zet het toets-event om in een commando-event!
                 event->eventType = commandEvent;
                 event->command = currentItem->getCmd();
                 event->key = 0;
             }
             break;
+
         default:
             // Controleer of de ingedrukte toets een sneltoets in het huidige submenu is
             if (subHead && event->key >= 32 && event->key <= 126)
@@ -398,6 +399,7 @@ void OwlMenubar::handleEvent(OwlEvent* event)
                     if (getHotKey(item->getName()) == pressed && item->getCmd() != 0)
                     {
                         active = false;
+                        setState(sfSelected, false);
                         event->eventType = commandEvent;
                         event->command = item->getCmd();
                         event->key = 0;
