@@ -40,6 +40,32 @@ std::string OwlLabel::getText() const
 }
 
 //-----------------------------------------------------------------------------------
+void OwlLabel::handleEvent(OwlEvent* event)
+{
+    if (event->eventType != keyEvent || link == nullptr)
+    {
+        return;
+    }
+
+    char altChar = altKeyToChar(event->key);
+    if (altChar == 0)
+    {
+        return;
+    }
+
+    size_t pos = text.find(kbTilde);
+    if (pos != std::string::npos && pos + 1 < text.length())
+    {
+        char hot = static_cast<char>(tolower(static_cast<unsigned char>(text[pos + 1])));
+        if (hot == altChar && link->getState(sfSelectable))
+        {
+            link->select();
+            event->clear();
+        }
+    }
+}
+
+//-----------------------------------------------------------------------------------
 void OwlLabel::paint()
 {
     OwlDisplay b;
@@ -56,7 +82,7 @@ void OwlLabel::paint()
     }
 
     attr_t normalColor = getColor();
-    attr_t hotColor = cSelhot; // Geel/wit vetgedrukt uit OwlDisplay.h
+    attr_t hotColor = cSelhotWindow;
 
     int col = 0;
     for (size_t i = 0; i < text.length(); ++i)

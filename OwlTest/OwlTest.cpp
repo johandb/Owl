@@ -18,6 +18,7 @@
 #define Uses_OwlMessageBox
 #define Uses_OwlLabel
 #define Uses_OwlInputLine
+#define Uses_OwlButton
 
 #include <Owl.h>
 
@@ -36,6 +37,9 @@ const int cmCopy = 6;
 const int cmDelete = 7;
 const int cmAbout = 9;
 
+// Button values
+const int cmShowGreeting = 20;
+
 class MyApp : public OwlApplication
 {
 public :
@@ -44,11 +48,21 @@ public :
 
 	virtual OwlMenubar* initMenubar();
 	virtual void handleEvent(OwlEvent* event) override;
+	void init();
+
+private:
+	OwlInputLine* nameInput;
+	OwlInputLine* cityInput;
 };
 
 MyApp::MyApp(OwlEnvironment* env)
 	  : OwlApplication(env)
 {
+	nameInput = new OwlInputLine(12, 2, 22);
+	nameInput->setData("Johan");
+
+	cityInput = new OwlInputLine(12, 4, 22);
+	cityInput->setData("Rotterdam");
 }
 
 MyApp::~MyApp()
@@ -79,6 +93,11 @@ void MyApp::handleEvent(OwlEvent* event)
 
 		case cmChangeDir:
 			messageBox("Info", "Change dir is nog niet geimplementeerd.");
+			event->clear();
+			break;
+
+		case cmShowGreeting:
+			messageBox("Invoer", nameInput->getData() + " - " + cityInput->getData());
 			event->clear();
 			break;
 
@@ -113,32 +132,32 @@ OwlMenubar* MyApp::initMenubar()
 	return menuBar;
 }
 
-int main()
+void MyApp::init()
 {
-	OwlConfig cfg("owl.properties");
-
-	OwlEnvironment env;
-	env.logfile = cfg.getProperty("logfile");;
-	env.loglevel = OwlDebug;
-
-	MyApp app(&env);
-
-	OwlDesktop* deskTop = app.getDesktop();
+	OwlDesktop* deskTop = OwlApplication::getInstance()->getDesktop();
 
 	OwlFrameWindow* mainWindow = new OwlFrameWindow(3, 3, 10, 40, "Main");
-
-	OwlInputLine* nameInput = new OwlInputLine(12, 2, 22);
-	nameInput->setData("Johan");
-
-	OwlInputLine* cityInput = new OwlInputLine(12, 4, 22);
-	cityInput->setData("Rotterdam");
 
 	mainWindow->insert(new OwlLabel(2, 2, "~N~aam:", nameInput));
 	mainWindow->insert(nameInput);
 	mainWindow->insert(new OwlLabel(2, 4, "~S~tad:", cityInput));
 	mainWindow->insert(cityInput);
+	mainWindow->insert(new OwlButton(12, 6, 12, "~T~oon", cmShowGreeting, true));
 
 	deskTop->insert(mainWindow);
+
+}
+
+int main()
+{
+	OwlConfig cfg("owl.properties");
+
+	OwlEnvironment env;
+	env.logfile = cfg.getProperty("logfile");
+	env.loglevel = OwlDebug;
+
+	MyApp app(&env);
+	app.init();
 	app.run();
 
     return 0;

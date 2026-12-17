@@ -144,6 +144,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\OwlBackground.h" />
+    <ClInclude Include="include\OwlButton.h" />
     <ClInclude Include="include\OwlEvent.h" />
     <ClInclude Include="include\OwlFrameWindow.h" />
     <ClInclude Include="include\Owl.h" />
@@ -166,6 +167,7 @@
   <ItemGroup>
     <ClCompile Include="src\OwlApplication.cpp" />
     <ClCompile Include="src\OwlBackground.cpp" />
+    <ClCompile Include="src\OwlButton.cpp" />
     <ClCompile Include="src\OwlConfig.cpp" />
     <ClCompile Include="src\OwlDesktop.cpp" />
     <ClCompile Include="src\OwlDimension.cpp" />

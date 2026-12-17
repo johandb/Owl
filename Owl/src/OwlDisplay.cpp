@@ -38,6 +38,7 @@ void OwlDisplay::init()
         init_pair(6, cBlack, cWhite);
         init_pair(7, cRed, cWhite);
         init_pair(8, cWhite, cRed);
+        init_pair(9, cRed, cBlue);
 
         OWL_DEBUG("OwlDisplay::initialize - completed");
 

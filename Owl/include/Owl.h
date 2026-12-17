@@ -52,6 +52,11 @@
 #define INCLUDE_OWLLABEL_H
 #endif
 
+#ifdef Uses_OwlButton
+#define Uses_OwlWindow
+#define INCLUDE_OWLBUTTON_H
+#endif
+
 #ifdef Uses_OwlMessageBox
 #define Uses_OwlFrameWindow
 #define INCLUDE_OWLMESSAGEBOX_H
@@ -153,6 +158,10 @@
 
 #if defined(INCLUDE_OWLINPUTLINE_H)
 #include <OwlInputLine.h>
+#endif
+
+#if defined(INCLUDE_OWLBUTTON_H)
+#include <OwlButton.h>
 #endif
 
 #if defined(INCLUDE_OWLMESSAGEBOX_H)

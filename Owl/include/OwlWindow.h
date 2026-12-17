@@ -29,6 +29,7 @@ const int
 	sfDisabled = 0x020,
 	sfModal = 0x040,
     sfSelectable = 0x080,
+    sfTopLevel = 0x100,
     sfDefault = 0x400
 	;
 

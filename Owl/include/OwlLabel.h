@@ -22,6 +22,7 @@ namespace owl
         virtual ~OwlLabel();
 
         virtual void paint();
+        virtual void handleEvent(OwlEvent* event) override;
 
         void setText(const std::string& text);
         std::string getText() const;

@@ -15,6 +15,7 @@
 #define Uses_OwlEvent
 
 #include <Owl.h>
+#include <cctype>
 
 using namespace owl;
 
@@ -106,12 +107,38 @@ void OwlApplication::getEvent(OwlEvent* event)
     event->clear();
 
     OwlDisplay d;
-    int ch = d.getKey(); // Roept ncurses getch() aan
-    if (ch != ERR)
+    int ch = d.getKey();
+
+    if (ch == ERR)
     {
-        event->eventType = keyEvent;
-        event->key = ch;
+        return;
     }
+
+#ifdef PDCURSES
+    if (ch >= ALT_A && ch <= ALT_Z)
+    {
+        ch = kbAlt(static_cast<char>('a' + (ch - ALT_A)));
+    }
+#else
+    if (ch == kbEsc)
+    {
+        nodelay(stdscr, TRUE);
+        int nextCh = getch();
+        nodelay(stdscr, FALSE);
+
+        if (nextCh != ERR && isalpha(nextCh))
+        {
+            ch = kbAlt(static_cast<char>(nextCh));
+        }
+        else if (nextCh != ERR)
+        {
+            ungetch(nextCh);
+        }
+    }
+#endif
+
+    event->eventType = keyEvent;
+    event->key = ch;
 }
 
 //-----------------------------------------------------------------------------------

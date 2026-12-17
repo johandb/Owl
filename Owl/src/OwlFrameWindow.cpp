@@ -21,6 +21,7 @@ OwlFrameWindow::OwlFrameWindow(int x, int y, int h, int w, std::string title)
 	           : OwlWindow(x, y, h, w, title)
 {
 	setColor(cWindow);
+    setState(sfTopLevel, true);
 }
 
 //-----------------------------------------------------------------------------------

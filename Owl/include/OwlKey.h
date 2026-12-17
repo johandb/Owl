@@ -38,6 +38,21 @@
 #define kbInsert    KEY_IC          // Insert key
 #define kbDelete    KEY_DC          // Delete key
 
+const int kbAltBase = 0x1000;
+
+inline int kbAlt(char ch)
+{
+    return kbAltBase + static_cast<unsigned char>(tolower(static_cast<unsigned char>(ch)));
+}
+
+inline char altKeyToChar(int key)
+{
+    if (key >= kbAltBase + 'a' && key <= kbAltBase + 'z')
+    {
+        return static_cast<char>(key - kbAltBase);
+    }
+    return 0;
+}
 
 #endif
 

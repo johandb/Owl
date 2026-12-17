@@ -110,13 +110,31 @@ void OwlWindow::restoreWindow()
 //-----------------------------------------------------------------------------------
 void OwlWindow::handleEvent(OwlEvent* event)
 {
-	// 1. Stuur het event eerst door naar het actieve child-venster
-	if (current != nullptr)
+	// 1. Eerst het actieve child-venster of control
+	OwlWindow* handledBy = current;
+	if (handledBy != nullptr)
 	{
-		current->handleEvent(event);
+		handledBy->handleEvent(event);
 	}
 
-	// 2. Als het event nog niet is afgehandeld, vang TAB op
+	// 2. Broadcast naar overige children (zoals OwlLabel en niet-actieve OwlButton)
+	if (event->eventType == keyEvent)
+	{
+		for (WL it = childList.begin(); it != childList.end(); ++it)
+		{
+			OwlWindow* child = *it;
+			if (child != handledBy)
+			{
+				child->handleEvent(event);
+				if (event->eventType != keyEvent)
+				{
+					break;
+				}
+			}
+		}
+	}
+
+	// 3. TAB-navigatie
 	if (event->eventType == keyEvent && event->key == kbTab)
 	{
 		if (selectNext() != nullptr)
@@ -132,8 +150,8 @@ void OwlWindow::insert(OwlWindow* child)
 	child->parent = this;
 	childList.push_back(child);
 
-	// Alleen selecteren als het child daadwerkelijk selecteerbaar is (geen Background/Menubar)
-	if (child->getState(sfSelectable))
+	// Alleen het eerste selecteerbare child krijgt automatisch focus
+	if (child->getState(sfSelectable) && current == nullptr)
 	{
 		child->select();
 	}
@@ -171,19 +189,21 @@ void OwlWindow::select()
 {
 	if (parent != nullptr)
 	{
-		// Deselecteer het huidige actieve venster bij de parent
 		if (parent->current != nullptr && parent->current != this)
 		{
 			parent->current->setState(sfSelected | sfFocused, false);
 		}
 
-		// Maak dit venster het nieuwe actieve venster
 		parent->current = this;
 		setState(sfSelected | sfFocused, true);
 
-		// Optioneel: breng het venster naar de voorgrond (achteraan in childList)
-		parent->childList.remove(this);
-		parent->childList.push_back(this);
+		// Alleen top-level vensters naar de voorgrond brengen;
+		// controls behouden hun vaste TAB-volgorde in childList.
+		if (getState(sfTopLevel))
+		{
+			parent->childList.remove(this);
+			parent->childList.push_back(this);
+		}
 	}
 }
 
