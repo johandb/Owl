@@ -13,6 +13,7 @@
 #define Uses_OwlEnvironment
 #define Uses_OwlMenubar
 #define Uses_OwlEvent
+#define Uses_OwlDialog
 
 #include <Owl.h>
 #include <cctype>
@@ -207,3 +208,33 @@ OwlMenubar* OwlApplication::initMenubar()
 	return 0;
 }
 
+//-----------------------------------------------------------------------------------
+int OwlApplication::execDialog(OwlDialog* dlg, void* rec, std::function<void()> onOk)
+{
+    if (!dlg)
+    {
+        return 0;
+    }
+
+    if (rec != nullptr)
+    {
+        dlg->setRecord(rec);
+    }
+
+    int result = deskTop->execView(dlg, false);
+
+    if (result == cmOK)
+    {
+        if (rec != nullptr)
+        {
+            dlg->getRecord(rec);
+        }
+        if (onOk != nullptr)
+        {
+            onOk();
+        }
+    }
+
+    delete dlg;
+    return result;
+}

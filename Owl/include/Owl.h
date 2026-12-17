@@ -63,8 +63,19 @@
 #endif
 
 #ifdef Uses_OwlList
-#define Uses_OwlList
 #define INCLUDE_OWLLIST_H
+#endif
+
+#ifdef Uses_OwlTable
+#define INCLUDE_OWLTABLE_H
+#endif
+
+#ifdef Uses_OwlCheckBox
+#define INCLUDE_OWLCHECKBOX_H
+#endif
+
+#ifdef Uses_OwlRadioButtonGroup
+#define INCLUDE_OWLRADIOBUTTONGROUP_H
 #endif
 
 #ifdef Uses_OwlMessageBox
@@ -172,6 +183,18 @@
 
 #if defined(INCLUDE_OWLLIST_H)
 #include <OwlList.h>
+#endif
+
+#if defined(INCLUDE_OWLTABLE_H)
+#include <OwlTable.h>
+#endif
+
+#if defined(INCLUDE_OWLCHECKBOX_H)
+#include <OwlCheckBox.h>
+#endif
+
+#if defined(INCLUDE_OWLRADIOBUTTONGROUP_H)
+#include <OwlRadioButtonGroup.h>
 #endif
 
 #if defined(INCLUDE_OWLINPUTLINE_H)

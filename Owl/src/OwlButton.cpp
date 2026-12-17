@@ -13,12 +13,13 @@
 #define Uses_OwlKey
 
 #include <Owl.h>
+#include <cctype>
 
 using namespace owl;
 
 //-----------------------------------------------------------------------------------
 OwlButton::OwlButton(int x, int y, int width, const std::string& title, int command, bool isDefault)
-    : OwlWindow(x, y, 1, width, title), command(command), defaultBtn(isDefault)
+    : OwlWindow(x, y, 1, width, title), command(command), defaultBtn(isDefault), action(nullptr)
 {
     setState(sfSelectable, true);
     setState(sfTopLevel, false);
@@ -26,7 +27,20 @@ OwlButton::OwlButton(int x, int y, int width, const std::string& title, int comm
     {
         setState(sfDefault, true);
     }
-    setColor(cMenu); // Neutrale knopkleur als hij geen focus heeft
+    setColor(cMenu);
+}
+
+//-----------------------------------------------------------------------------------
+OwlButton::OwlButton(int x, int y, int width, const std::string& title, ActionCallback action, bool isDefault)
+    : OwlWindow(x, y, 1, width, title), command(0), defaultBtn(isDefault), action(action)
+{
+    setState(sfSelectable, true);
+    setState(sfTopLevel, false);
+    if (isDefault)
+    {
+        setState(sfDefault, true);
+    }
+    setColor(cMenu);
 }
 
 //-----------------------------------------------------------------------------------
@@ -47,6 +61,21 @@ bool OwlButton::isDefaultButton() const
 }
 
 //-----------------------------------------------------------------------------------
+bool OwlButton::hasAction() const
+{
+    return action != nullptr;
+}
+
+//-----------------------------------------------------------------------------------
+void OwlButton::executeAction()
+{
+    if (action != nullptr)
+    {
+        action();
+    }
+}
+
+//-----------------------------------------------------------------------------------
 void OwlButton::paint()
 {
     OwlDisplay b;
@@ -57,7 +86,6 @@ void OwlButton::paint()
         return;
     }
 
-    // Bereken schermpositie relatief ten opzichte van parent-venster
     int screenX = dim.getX();
     int screenY = dim.getY();
     if (parent != nullptr)
@@ -71,7 +99,6 @@ void OwlButton::paint()
     attr_t btnColor = isFocused ? cItemsel : getColor();
     attr_t hotColor = isFocused ? cItemhot : cSelhotMenu;
 
-    // Bereken zichtbare lengte van de titel (zonder '~')
     std::string rawTitle = getTitle();
     int visibleLen = 0;
     for (size_t i = 0; i < rawTitle.length(); ++i)
@@ -82,7 +109,6 @@ void OwlButton::paint()
         }
     }
 
-    // Vul de knop met spaties en plaats haakjes '[' en ']' (of '<' '>' bij default)
     b.moveChar(kbSpace, 0, w, btnColor);
     b.moveChar(defaultBtn ? '<' : '[', 0, 1, btnColor);
     b.moveChar(defaultBtn ? '>' : ']', w - 1, 1, btnColor);
@@ -101,13 +127,13 @@ void OwlButton::paint()
         }
         else
         {
-            ++i; // Sla openingstilde over
+            ++i;
             if (i < rawTitle.length())
             {
                 b.moveChar(rawTitle[i], col++, 1, hotColor);
                 if (i + 1 < rawTitle.length() && rawTitle[i + 1] == kbTilde)
                 {
-                    ++i; // Sla sluittilde over
+                    ++i;
                 }
             }
         }
@@ -140,7 +166,7 @@ void OwlButton::handleEvent(OwlEvent* event)
             size_t pos = rawTitle.find(kbTilde);
             if (pos != std::string::npos && pos + 1 < rawTitle.length())
             {
-                char hot = static_cast<char>(tolower(static_cast<unsigned char>(rawTitle[pos + 1])));
+                char hot = static_cast<char>(std::tolower(static_cast<unsigned char>(rawTitle[pos + 1])));
                 if (hot == altChar)
                 {
                     select();
@@ -152,8 +178,16 @@ void OwlButton::handleEvent(OwlEvent* event)
 
     if (trigger)
     {
-        event->eventType = commandEvent;
-        event->command = command;
-        event->key = 0;
+        if (hasAction())
+        {
+            event->clear();
+            executeAction();
+        }
+        else
+        {
+            event->eventType = commandEvent;
+            event->command = command;
+            event->key = 0;
+        }
     }
 }

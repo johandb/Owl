@@ -12,9 +12,12 @@
 #if defined(Uses_OwlApplication) && !defined( __OwlApplication)
 #define __OwlApplication
 
+#include <functional>
+
 //-----------------------------------------------------------------------------------
 namespace owl
 {
+    class OwlDialog;
 
     //-------------------------------------------------------------------------------
     class OwlApplication
@@ -33,6 +36,50 @@ namespace owl
         void getEvent(OwlEvent* event);
 
         OwlEnvironment* getEnvironment() const;
+
+        int execDialog(OwlDialog* dlg, void* rec = nullptr, std::function<void()> onOk = nullptr);
+
+        // 1. Geeft de getypeerde record-pointer (Data*) automatisch door aan de method
+        template <typename Data, typename T, typename R>
+        int execDialog(OwlDialog* dlg, Data* rec, T* target, R(T::* method)(Data*))
+        {
+            return execDialog(dlg, rec, (target != nullptr && method != nullptr)
+                ? std::function<void()>([target, method, rec]() { (target->*method)(rec); })
+                : std::function<void()>(nullptr));
+        }
+
+        template <typename Data, typename T, typename R>
+        int execDialog(OwlDialog* dlg, Data* rec, T* target, R(T::* method)(const Data*))
+        {
+            return execDialog(dlg, rec, (target != nullptr && method != nullptr)
+                ? std::function<void()>([target, method, rec]() { (target->*method)(rec); })
+                : std::function<void()>(nullptr));
+        }
+
+        template <typename Data, typename T, typename R>
+        int execDialog(OwlDialog* dlg, Data* rec, const T* target, R(T::* method)(const Data*) const)
+        {
+            return execDialog(dlg, rec, (target != nullptr && method != nullptr)
+                ? std::function<void()>([target, method, rec]() { (target->*method)(rec); })
+                : std::function<void()>(nullptr));
+        }
+
+        // 2. Voor methods zonder parameters of met zelf meegegeven argumenten
+        template <typename T, typename R, typename... Params, typename... CallArgs>
+        int execDialog(OwlDialog* dlg, void* rec, T* target, R(T::* method)(Params...), CallArgs&&... args)
+        {
+            return execDialog(dlg, rec, (target != nullptr && method != nullptr)
+                ? std::function<void()>([target, method, args...]() { (target->*method)(args...); })
+                : std::function<void()>(nullptr));
+        }
+
+        template <typename T, typename R, typename... Params, typename... CallArgs>
+        int execDialog(OwlDialog* dlg, void* rec, const T* target, R(T::* method)(Params...) const, CallArgs&&... args)
+        {
+            return execDialog(dlg, rec, (target != nullptr && method != nullptr)
+                ? std::function<void()>([target, method, args...]() { (target->*method)(args...); })
+                : std::function<void()>(nullptr));
+        }
 
     private:
         void initMainWindow();

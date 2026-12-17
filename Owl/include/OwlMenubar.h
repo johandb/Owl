@@ -12,6 +12,9 @@
 #if defined(Uses_OwlMenubar) && !defined( __OwlMenubar)
 #define __OwlMenubar
 
+#include <functional>
+#include <utility>
+
 //-----------------------------------------------------------------------------------
 namespace owl
 {
@@ -21,11 +24,40 @@ class OwlMenu;
 //-------------------------------------------------------------------------------
 class OwlMenuItem
 {
-public : 
+public:
+	using ActionCallback = std::function<void()>;
+
 	OwlMenuItem(std::string name, int cmd);
+	OwlMenuItem(std::string name, ActionCallback action);
+
+	template <typename T, typename R, typename... Params, typename... CallArgs>
+	OwlMenuItem(std::string name, T* target, R(T::* method)(Params...), CallArgs&&... args)
+		: subMenu(0),
+		next(0),
+		name(name),
+		cmd(0),
+		action((target != nullptr && method != nullptr)
+			? ActionCallback([target, method, args...]() { (target->*method)(args...); })
+			: ActionCallback(nullptr))
+	{
+	}
+
+	template <typename T, typename R, typename... Params, typename... CallArgs>
+	OwlMenuItem(std::string name, const T* target, R(T::* method)(Params...) const, CallArgs&&... args)
+		: subMenu(0),
+		next(0),
+		name(name),
+		cmd(0),
+		action((target != nullptr && method != nullptr)
+			? ActionCallback([target, method, args...]() { (target->*method)(args...); })
+			: ActionCallback(nullptr))
+	{
+	}
 
 	std::string getName();
 	int getCmd();
+	bool hasAction() const;
+	void executeAction();
 
 	OwlMenu* subMenu;
 	OwlMenuItem* next;
@@ -33,6 +65,7 @@ public :
 private:
 	std::string name;
 	int cmd;
+	ActionCallback action;
 };
 
 //-------------------------------------------------------------------------------
