@@ -69,7 +69,7 @@ void OwlDesktop::initialize()
         cItemsel                    // palHotText (4)
         });
 
-    background = new OwlBackground(dim, ACS_BOARD);
+    background = new OwlBackground(dim,  ACS_CKBOARD);
     desktop->insert(background);
 
     OWL_DEBUG("OwlDesktop::initialize lines = " << lines << ", cols = " << cols);

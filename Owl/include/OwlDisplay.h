@@ -65,6 +65,8 @@ class OwlDisplay
 {
 public:
 
+    OwlDisplay() : data{} {}
+
     static void init();
     static void terminate();
 

@@ -12,6 +12,7 @@
 #define Uses_OwlDisplay
 
 #include <Owl.h>
+#include <clocale>
 
 using namespace owl;
 
@@ -22,6 +23,7 @@ void OwlDisplay::init()
 {
     if (!initialized)
     {
+        setlocale(LC_ALL, "");
         initscr();
         keypad(stdscr, TRUE);
         raw();
