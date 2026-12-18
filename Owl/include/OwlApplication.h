@@ -13,6 +13,7 @@
 #define __OwlApplication
 
 #include <functional>
+#include <deque>
 
 //-----------------------------------------------------------------------------------
 namespace owl
@@ -32,8 +33,12 @@ namespace owl
         int run();
 
         virtual OwlMenubar* initMenubar();
+        virtual OwlStatusLine* initStatusLine();
         virtual void handleEvent(OwlEvent* event);
         void getEvent(OwlEvent* event);
+        void putEvent(const OwlEvent& event);
+        void putCommand(int command, OwlWindow* target = nullptr);
+        void removeEventsForTarget(const OwlWindow* target);
 
         OwlEnvironment* getEnvironment() const;
 
@@ -97,6 +102,9 @@ namespace owl
         OwlEnvironment* env;
 
         OwlMenubar* menuBar;
+        OwlStatusLine* statusLine;
+
+        std::deque<OwlEvent> eventQueue;
     };
 
 }

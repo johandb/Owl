@@ -1,3 +1,11 @@
+//-----------------------------------------------------------------------------------
+// Program    : OwlMessageBox.cpp
+//
+// Doel       : Implementation for OwlMessageBox class
+//
+// Author     : Johan den Boer
+//-----------------------------------------------------------------------------------
+
 #define Uses_OwlMessageBox
 #define Uses_OwlFrameWindow
 #define Uses_OwlDesktop
@@ -5,16 +13,54 @@
 #define Uses_OwlDisplay
 #define Uses_OwlEvent
 #define Uses_OwlKey
+#define Uses_OwlColorPalette
 
 #include <Owl.h>
 
 using namespace owl;
 
 //--------------------------------------------------------------------
-OwlMessageBox::OwlMessageBox(const std::string& title, const std::string& message)
-    : OwlFrameWindow(0, 0, 7, 40, title), message(message)
+static OwlColorPalette paletteForMessageMode(OwlMessageMode mode)
 {
-    setColor(cMessageBox); // Gebruikt jouw COLOR_PAIR(2) | aBold uit OwlDisplay.h!
+    switch (mode)
+    {
+    case msgError:
+        return OwlColorPalette{
+            COLOR_PAIR(23),              // palBackground: rood
+            COLOR_PAIR(24) | A_BOLD,     // palBorder: wit op rood
+            COLOR_PAIR(24) | A_BOLD,     // palText: wit op rood
+            COLOR_PAIR(24) | A_BOLD,     // palTitle: wit op rood
+            COLOR_PAIR(24) | A_BOLD      // palHotText
+        };
+
+    case msgWarning:
+        return OwlColorPalette{
+            COLOR_PAIR(25),              // palBackground: geel
+            COLOR_PAIR(26),              // palBorder: zwart op geel
+            COLOR_PAIR(26),              // palText: zwart op geel
+            COLOR_PAIR(26) | A_BOLD,     // palTitle
+            COLOR_PAIR(26) | A_BOLD      // palHotText
+        };
+
+    case msgInfo:
+    default:
+        return OwlColorPalette{
+            COLOR_PAIR(20),              // palBackground: cyaan
+            COLOR_PAIR(21) | A_BOLD,     // palBorder: geel op cyaan
+            COLOR_PAIR(22) | A_BOLD,     // palText: wit op cyaan
+            COLOR_PAIR(21) | A_BOLD,     // palTitle: geel op cyaan
+            COLOR_PAIR(21) | A_BOLD      // palHotText
+        };
+    }
+}
+
+//--------------------------------------------------------------------
+OwlMessageBox::OwlMessageBox(const std::string& title, const std::string& message, OwlMessageMode mode)
+    : OwlFrameWindow(0, 0, 7, 40, title), message(message), mode(mode)
+{
+    OwlColorPalette palette = paletteForMessageMode(mode);
+    setPalette(paletteForMessageMode(mode));
+    setColor(palette.map(palBorder, cMessageBox));
 
     // Bereken breedte op basis van tekstlengte (minimaal 30, maximaal schermbreedte - 4)
     OwlDesktop* desk = OwlApplication::getInstance()->getDesktop();
@@ -28,7 +74,6 @@ OwlMessageBox::OwlMessageBox(const std::string& title, const std::string& messag
     int x = (desk->desktopWidth() - width) / 2;
     int y = (desk->desktopHeight() - height) / 2;
 
-    // Pas dimensies aan (via winattr of setter)
     OwlDimension dim;
     dim.setX(x);
     dim.setY(y);
@@ -45,7 +90,6 @@ OwlMessageBox::~OwlMessageBox()
 //--------------------------------------------------------------------
 void OwlMessageBox::paint()
 {
-    // Teken eerst het kader en de titel via OwlFrameWindow
     OwlFrameWindow::paint();
 
     OwlDisplay b;
@@ -55,20 +99,22 @@ void OwlMessageBox::paint()
     int w = dim.getWidth();
     int h = dim.getHeight();
 
-    // 1. Teken het bericht op regel 2 binnen het venster
+    attr_t textAttr = mapColor(palText, getColor());
+
+    // 1. Bericht op regel 2
     std::string displayMsg = message;
     if (static_cast<int>(displayMsg.length()) > w - 4)
     {
-        displayMsg = displayMsg.substr(0, w - 4);
+        displayMsg = displayMsg.substr(0, static_cast<size_t>(w - 4));
     }
     int msgX = x + (w - static_cast<int>(displayMsg.length())) / 2;
-    b.moveStr(displayMsg, 0, cMessageBox);
+    b.moveStr(displayMsg, 0, textAttr);
     b.writeLine(y + 2, msgX, static_cast<int>(displayMsg.length()), 1);
 
-    // 2. Teken de [ OK ] knop onderin (gecentreerd)
+    // 2. [  OK  ] knop onderin
     std::string okBtn = "[  OK  ]";
     int btnX = x + (w - static_cast<int>(okBtn.length())) / 2;
-    b.moveStr(okBtn, 0, cItemsel); // Groene knop-highlight uit OwlDisplay.h
+    b.moveStr(okBtn, 0, cItemsel);
     b.writeLine(y + h - 3, btnX, static_cast<int>(okBtn.length()), 1);
 }
 
@@ -91,9 +137,9 @@ void OwlMessageBox::handleEvent(OwlEvent* event)
 }
 
 //--------------------------------------------------------------------
-int owl::messageBox(const std::string& title, const std::string& message)
+int owl::messageBox(const std::string& title, const std::string& message, OwlMessageMode mode)
 {
     OwlDesktop* desk = OwlApplication::getInstance()->getDesktop();
-    OwlMessageBox* box = new OwlMessageBox(title, message);
+    OwlMessageBox* box = new OwlMessageBox(title, message, mode);
     return desk->execView(box);
 }

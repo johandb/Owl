@@ -18,7 +18,7 @@
 namespace owl
 {
 
-class OwlEvent;
+struct OwlEvent;
 
 const int
 	sfVisible = 0x001,
@@ -79,6 +79,10 @@ public:
 
 	std::string toString() const;
 
+    void setPalette(const OwlColorPalette& pal);
+    const OwlColorPalette& getPalette() const;
+    attr_t mapColor(size_t role, attr_t fallback = 0) const;
+
     // Getters
     OwlDimension getDimensions() const;
     std::string getTitle() const;
@@ -104,9 +108,11 @@ protected:
 	OwlWindow* parent;
 	OwlWindowList childList;
     OwlWindow* current;
+    OwlWindow* owner = nullptr;
 
     bool modalRunning;
     int modalResult;
+    OwlColorPalette palette;
 };
 
 }

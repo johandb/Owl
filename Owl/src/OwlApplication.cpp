@@ -14,9 +14,11 @@
 #define Uses_OwlMenubar
 #define Uses_OwlEvent
 #define Uses_OwlDialog
+#define Uses_OwlStatusLine
 
 #include <Owl.h>
 #include <cctype>
+#include <algorithm>
 
 using namespace owl;
 
@@ -74,7 +76,6 @@ OwlApplication* OwlApplication::getInstance()
 }
 
 //-----------------------------------------------------------------------------------
-//-----------------------------------------------------------------------------------
 int OwlApplication::run()
 {
     initMainWindow();
@@ -103,9 +104,62 @@ int OwlApplication::run()
 }
 
 //-----------------------------------------------------------------------------------
+void OwlApplication::putEvent(const OwlEvent& event)
+{
+    if (event.eventType != noEvent)
+    {
+        eventQueue.push_back(event);
+    }
+}
+
+//-----------------------------------------------------------------------------------
+void OwlApplication::putCommand(int command, OwlWindow* target)
+{
+    if (command == 0)
+    {
+        return;
+    }
+
+    OwlEvent ev;
+    ev.clear();
+    ev.eventType = commandEvent;
+    ev.command = command;
+    ev.target = target;
+    putEvent(ev);
+}
+
+//-----------------------------------------------------------------------------------
+void OwlApplication::removeEventsForTarget(const OwlWindow* target)
+{
+    if (target == nullptr)
+    {
+        return;
+    }
+
+    eventQueue.erase(
+        std::remove_if(
+            eventQueue.begin(),
+            eventQueue.end(),
+            [target](const OwlEvent& ev)
+    {
+        return ev.target == target;
+    }
+        ),
+        eventQueue.end()
+    );
+}
+
+//-----------------------------------------------------------------------------------
 void OwlApplication::getEvent(OwlEvent* event)
 {
     event->clear();
+
+    if (!eventQueue.empty())
+    {
+        *event = eventQueue.front();
+        eventQueue.pop_front();
+        return;
+    }
 
     OwlDisplay d;
     int ch = d.getKey();
@@ -145,6 +199,18 @@ void OwlApplication::getEvent(OwlEvent* event)
 //-----------------------------------------------------------------------------------
 void OwlApplication::handleEvent(OwlEvent* event)
 {
+    // Direct geadresseerd event (bijv. via putCommand(cmd, target))
+    if (event->target != nullptr)
+    {
+        OwlWindow* target = event->target;
+        event->target = nullptr;
+        target->handleEvent(event);
+        if (event->eventType == noEvent)
+        {
+            return;
+        }
+    }
+
     // 0. Als de menubalk open/geselecteerd is (bijv. na F10), krijgt die als eerste het event
     if (menuBar != 0 && (menuBar->getState(sfSelected) || menuBar->getState(sfFocused)))
     {
@@ -155,7 +221,7 @@ void OwlApplication::handleEvent(OwlEvent* event)
         }
     }
 
-    // 1. Geef het event aan de desktop (die het doorgeeft aan menuBar en windows)
+    // 1. Geef het event aan de desktop (die het doorgeeft aan menuBar, statusLine en windows)
     if (deskTop)
     {
         deskTop->handleEvent(event);
@@ -194,6 +260,11 @@ void OwlApplication::initMainWindow()
     {
         deskTop->setMenubar(menuBar);
     }
+    statusLine = initStatusLine();
+    if (statusLine != 0)
+    {
+        deskTop->setStatusLine(statusLine);
+    }
 }
 
 //-----------------------------------------------------------------------------------
@@ -206,6 +277,12 @@ OwlDesktop* OwlApplication::getDesktop()
 OwlMenubar* OwlApplication::initMenubar()
 {
 	return 0;
+}
+
+//-----------------------------------------------------------------------------------
+OwlStatusLine* OwlApplication::initStatusLine()
+{
+    return 0;
 }
 
 //-----------------------------------------------------------------------------------

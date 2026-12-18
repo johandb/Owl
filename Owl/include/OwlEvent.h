@@ -14,27 +14,25 @@
 
 namespace owl
 {
-    const int cmOK = 10;
-    const int cmCancel = 11;
+     class OwlWindow;
 
-    enum EventType { noEvent, keyEvent, commandEvent };
+     enum EventType { noEvent, keyEvent, commandEvent };
 
-    class OwlEvent
-    {
-    public:
-        OwlEvent() : eventType(noEvent), key(0), command(0) {}
+     struct OwlEvent
+     {
+        int eventType = noEvent;
+        int key = 0;
+        int command = 0;
+        OwlWindow* target = nullptr;
 
         void clear()
         {
-            eventType = noEvent;
-            key = 0;
-            command = 0;
+             eventType = noEvent;
+             key = 0;
+             command = 0;
+             target = nullptr;
         }
-
-        EventType eventType;
-        int key;
-        int command; // Toegevoegd voor menu-commando's
-    };
-
+     };
 }
+
 #endif

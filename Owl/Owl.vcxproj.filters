@@ -93,6 +93,12 @@
     <ClInclude Include="include\OwlTable.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="include\OwlStatusLine.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\OwlColorPalette.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\OwlConfig.cpp">
@@ -153,6 +159,9 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\OwlTable.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\OwlStatusLine.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>

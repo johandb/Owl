@@ -24,6 +24,7 @@
 #define Uses_OwlCheckBox
 #define Uses_OwlRadioButtonGroup
 #define Uses_OwlTable
+#define Uses_OwlStatusLine
 
 #include <Owl.h>
 
@@ -69,6 +70,7 @@ public:
 	virtual ~MyApp();
 
 	virtual OwlMenubar* initMenubar();
+	virtual OwlStatusLine* initStatusLine();
 	virtual void handleEvent(OwlEvent* event) override;
 	void init();
 
@@ -297,6 +299,17 @@ void MyApp::cmOk(OwlDialog* dlg)
 	}
 }
 
+OwlStatusLine* MyApp::initStatusLine()
+{
+	OwlDesktop* dt = getDesktop();
+	return new OwlStatusLine(dt->desktopHeight() - 1, dt->desktopWidth(), {
+		OwlStatusItem("~F1~ Help", KEY_F(1), cmAbout),
+		OwlStatusItem("~F3~ Open", KEY_F(3), this, &MyApp::handleOpenFile),
+		OwlStatusItem("~F10~ Menu", KEY_F(10), 0),
+		OwlStatusItem("~Alt+X~ Exit", 'x', cmExit)
+		});
+}
+
 OwlMenubar* MyApp::initMenubar()
 {
 	OwlSubMenu& sub1 =
@@ -327,7 +340,6 @@ void MyApp::init()
 	OwlDesktop* deskTop = OwlApplication::getInstance()->getDesktop();
 
 	OwlFrameWindow* mainWindow = new OwlFrameWindow(3, 3, 10, 40, "Main");
-
 	mainWindow->insert(new OwlLabel(2, 2, "~N~aam:", nameInput));
 	mainWindow->insert(nameInput);
 	mainWindow->insert(new OwlLabel(2, 4, "~S~tad:", cityInput));

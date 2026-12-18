@@ -40,6 +40,9 @@
 #define kbDelete    KEY_DC          // Delete key
 
 const int kbAltBase = 0x1000;
+const int cmOK      = 10;
+const int cmCancel  = 11;
+
 
 inline int kbAlt(char ch)
 {
