@@ -13,8 +13,12 @@
 #define Uses_OwlEnvironment
 #define Uses_OwlMenubar
 #define Uses_OwlEvent
+#define Uses_OwlDialog
+#define Uses_OwlStatusLine
 
 #include <Owl.h>
+#include <cctype>
+#include <algorithm>
 
 using namespace owl;
 
@@ -72,7 +76,6 @@ OwlApplication* OwlApplication::getInstance()
 }
 
 //-----------------------------------------------------------------------------------
-//-----------------------------------------------------------------------------------
 int OwlApplication::run()
 {
     initMainWindow();
@@ -101,23 +104,124 @@ int OwlApplication::run()
 }
 
 //-----------------------------------------------------------------------------------
+void OwlApplication::putEvent(const OwlEvent& event)
+{
+    if (event.eventType != noEvent)
+    {
+        eventQueue.push_back(event);
+    }
+}
+
+//-----------------------------------------------------------------------------------
+void OwlApplication::putCommand(int command, OwlWindow* target)
+{
+    if (command == 0)
+    {
+        return;
+    }
+
+    OwlEvent ev;
+    ev.clear();
+    ev.eventType = commandEvent;
+    ev.command = command;
+    ev.target = target;
+    putEvent(ev);
+}
+
+//-----------------------------------------------------------------------------------
+void OwlApplication::removeEventsForTarget(const OwlWindow* target)
+{
+    if (target == nullptr)
+    {
+        return;
+    }
+
+    eventQueue.erase(
+        std::remove_if(
+            eventQueue.begin(),
+            eventQueue.end(),
+            [target](const OwlEvent& ev)
+    {
+        return ev.target == target;
+    }
+        ),
+        eventQueue.end()
+    );
+}
+
+//-----------------------------------------------------------------------------------
 void OwlApplication::getEvent(OwlEvent* event)
 {
     event->clear();
 
-    OwlDisplay d;
-    int ch = d.getKey(); // Roept ncurses getch() aan
-    if (ch != ERR)
+    if (!eventQueue.empty())
     {
-        event->eventType = keyEvent;
-        event->key = ch;
+        *event = eventQueue.front();
+        eventQueue.pop_front();
+        return;
     }
+
+    OwlDisplay d;
+    int ch = d.getKey();
+
+    if (ch == ERR)
+    {
+        return;
+    }
+
+#ifdef PDCURSES
+    if (ch >= ALT_A && ch <= ALT_Z)
+    {
+        ch = kbAlt(static_cast<char>('a' + (ch - ALT_A)));
+    }
+#else
+    if (ch == kbEsc)
+    {
+        nodelay(stdscr, TRUE);
+        int nextCh = getch();
+        nodelay(stdscr, FALSE);
+
+        if (nextCh != ERR && isalpha(nextCh))
+        {
+            ch = kbAlt(static_cast<char>(nextCh));
+        }
+        else if (nextCh != ERR)
+        {
+            ungetch(nextCh);
+        }
+    }
+#endif
+
+    event->eventType = keyEvent;
+    event->key = ch;
 }
 
 //-----------------------------------------------------------------------------------
 void OwlApplication::handleEvent(OwlEvent* event)
 {
-    // 1. Geef het event eerst aan de desktop (die het doorgeeft aan menuBar en windows)
+    // Direct geadresseerd event (bijv. via putCommand(cmd, target))
+    if (event->target != nullptr)
+    {
+        OwlWindow* target = event->target;
+        event->target = nullptr;
+        target->handleEvent(event);
+        if (event->eventType == noEvent)
+        {
+            return;
+        }
+    }
+
+    // 0. Als de menubalk open/geselecteerd is (bijv. na F10), krijgt die als eerste het event
+    if (menuBar != 0 && (menuBar->getState(sfSelected) || menuBar->getState(sfFocused)))
+    {
+        menuBar->handleEvent(event);
+        if (event->eventType == noEvent)
+        {
+            return;
+        }
+    }
+
+    // 1. Geef het event aan de desktop (die het doorgeeft aan menuBar, statusLine en windows)
     if (deskTop)
     {
         deskTop->handleEvent(event);
@@ -126,7 +230,6 @@ void OwlApplication::handleEvent(OwlEvent* event)
     // 2. Vang onverwerkte events op applicatieniveau op
     if (event->eventType == keyEvent)
     {
-        // Bijvoorbeeld: sluit af bij ESC (27) of F10
         if (event->key == kbEsc)
         {
             running = false;
@@ -135,7 +238,6 @@ void OwlApplication::handleEvent(OwlEvent* event)
     }
     else if (event->eventType == commandEvent)
     {
-        // Als een menu-item bijv. commando 999 (cmQuit) heeft gegenereerd
         if (event->command == 999)
         {
             running = false;
@@ -158,6 +260,11 @@ void OwlApplication::initMainWindow()
     {
         deskTop->setMenubar(menuBar);
     }
+    statusLine = initStatusLine();
+    if (statusLine != 0)
+    {
+        deskTop->setStatusLine(statusLine);
+    }
 }
 
 //-----------------------------------------------------------------------------------
@@ -172,3 +279,39 @@ OwlMenubar* OwlApplication::initMenubar()
 	return 0;
 }
 
+//-----------------------------------------------------------------------------------
+OwlStatusLine* OwlApplication::initStatusLine()
+{
+    return 0;
+}
+
+//-----------------------------------------------------------------------------------
+int OwlApplication::execDialog(OwlDialog* dlg, void* rec, std::function<void()> onOk)
+{
+    if (!dlg)
+    {
+        return 0;
+    }
+
+    if (rec != nullptr)
+    {
+        dlg->setRecord(rec);
+    }
+
+    int result = deskTop->execView(dlg, false);
+
+    if (result == cmOK)
+    {
+        if (rec != nullptr)
+        {
+            dlg->getRecord(rec);
+        }
+        if (onOk != nullptr)
+        {
+            onOk();
+        }
+    }
+
+    delete dlg;
+    return result;
+}

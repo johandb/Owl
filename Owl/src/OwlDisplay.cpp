@@ -38,6 +38,17 @@ void OwlDisplay::init()
         init_pair(6, cBlack, cWhite);
         init_pair(7, cRed, cWhite);
         init_pair(8, cWhite, cRed);
+        init_pair(9, cRed, cBlue);
+
+        init_pair(20, COLOR_CYAN, COLOR_CYAN);      // msgInfo achtergrond
+        init_pair(21, COLOR_YELLOW, COLOR_CYAN);    // msgInfo rand (geel op cyaan)
+        init_pair(22, COLOR_WHITE, COLOR_CYAN);     // msgInfo tekst (wit op cyaan)
+
+        init_pair(23, COLOR_RED, COLOR_RED);        // msgError achtergrond
+        init_pair(24, COLOR_WHITE, COLOR_RED);      // msgError rand en tekst (wit op rood)
+
+        init_pair(25, COLOR_YELLOW, COLOR_YELLOW);  // msgWarning achtergrond
+        init_pair(26, COLOR_BLACK, COLOR_YELLOW);   // msgWarning rand en tekst (zwart op geel)
 
         OWL_DEBUG("OwlDisplay::initialize - completed");
 

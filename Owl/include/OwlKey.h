@@ -21,6 +21,7 @@
 #define kbKeyEnter  KEY_ENTER       // Enter
 #define kbSpace     ' '             // Space
 #define kbTilde		'~'				// Tilde
+#define kbMark      'X'             // Mark
 
 #define kbNextPage	KEY_NPAGE		// next page
 #define kbPrevPage	KEY_PPAGE		// previous page
@@ -38,6 +39,24 @@
 #define kbInsert    KEY_IC          // Insert key
 #define kbDelete    KEY_DC          // Delete key
 
+const int kbAltBase = 0x1000;
+const int cmOK      = 10;
+const int cmCancel  = 11;
+
+
+inline int kbAlt(char ch)
+{
+    return kbAltBase + static_cast<unsigned char>(tolower(static_cast<unsigned char>(ch)));
+}
+
+inline char altKeyToChar(int key)
+{
+    if (key >= kbAltBase + 'a' && key <= kbAltBase + 'z')
+    {
+        return static_cast<char>(key - kbAltBase);
+    }
+    return 0;
+}
 
 #endif
 

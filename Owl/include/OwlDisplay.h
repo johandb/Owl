@@ -55,6 +55,8 @@ const int maxDataBuffer = 256;
 #define cSelhot			(COLOR_PAIR(4) | aBold)
 #define cSelhotMenu		COLOR_PAIR(7)
 #define cItemhot        COLOR_PAIR(5)
+#define cSelhotWindow   (COLOR_PAIR(9) | aBold)
+
 
 #define KEY_HOT			'&'
 

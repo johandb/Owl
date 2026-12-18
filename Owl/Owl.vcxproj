@@ -144,6 +144,10 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\OwlBackground.h" />
+    <ClInclude Include="include\OwlButton.h" />
+    <ClInclude Include="include\OwlCheckBox.h" />
+    <ClInclude Include="include\OwlColorPalette.h" />
+    <ClInclude Include="include\OwlDialog.h" />
     <ClInclude Include="include\OwlEvent.h" />
     <ClInclude Include="include\OwlFrameWindow.h" />
     <ClInclude Include="include\Owl.h" />
@@ -154,25 +158,40 @@
     <ClInclude Include="include\OwlDisplay.h" />
     <ClInclude Include="include\OwlEnvironment.h" />
     <ClInclude Include="include\OwlException.h" />
+    <ClInclude Include="include\OwlInputLine.h" />
     <ClInclude Include="include\OwlKey.h" />
+    <ClInclude Include="include\OwlLabel.h" />
+    <ClInclude Include="include\OwlList.h" />
     <ClInclude Include="include\OwlLogger.h" />
     <ClInclude Include="include\OwlMenubar.h" />
     <ClInclude Include="include\OwlMessageBox.h" />
     <ClInclude Include="include\OwlObject.h" />
+    <ClInclude Include="include\OwlRadioButtonGroup.h" />
+    <ClInclude Include="include\OwlStatusLine.h" />
+    <ClInclude Include="include\OwlTable.h" />
     <ClInclude Include="include\OwlWindow.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\OwlApplication.cpp" />
     <ClCompile Include="src\OwlBackground.cpp" />
+    <ClCompile Include="src\OwlButton.cpp" />
+    <ClCompile Include="src\OwlCheckBox.cpp" />
     <ClCompile Include="src\OwlConfig.cpp" />
     <ClCompile Include="src\OwlDesktop.cpp" />
+    <ClCompile Include="src\OwlDialog.cpp" />
     <ClCompile Include="src\OwlDimension.cpp" />
     <ClCompile Include="src\OwlDisplay.cpp" />
     <ClCompile Include="src\OwlException.cpp" />
     <ClCompile Include="src\OwlFrameWindow.cpp" />
+    <ClCompile Include="src\OwlInputLine.cpp" />
+    <ClCompile Include="src\OwlLabel.cpp" />
+    <ClCompile Include="src\OwlList.cpp" />
     <ClCompile Include="src\OwlLogger.cpp" />
     <ClCompile Include="src\OwlMenubar.cpp" />
     <ClCompile Include="src\OwlMessageBox.cpp" />
+    <ClCompile Include="src\OwlRadioButtonGroup.cpp" />
+    <ClCompile Include="src\OwlStatusLine.cpp" />
+    <ClCompile Include="src\OwlTable.cpp" />
     <ClCompile Include="src\OwlWindow.cpp" />
   </ItemGroup>
   <ItemGroup>

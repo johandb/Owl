@@ -14,6 +14,7 @@
 #define Uses_OwlWindow
 #define Uses_OwlBackground
 #define Uses_OwlMenubar
+#define Uses_OwlStatusLine
 
 #include <Owl.h>
 
@@ -21,7 +22,7 @@ using namespace owl;
 
 //--------------------------------------------------------------------
 OwlDesktop::OwlDesktop()
-    : desktop(0), menuBar(0)
+    : desktop(0), background(0), menuBar(0), statusLine(0)
 {
     initialize();
 }
@@ -33,6 +34,11 @@ OwlDesktop::~OwlDesktop()
     {
         delete menuBar;
         menuBar = 0;
+    }
+    if (statusLine) 
+    { 
+        delete statusLine; 
+        statusLine = 0; 
     }
     if (desktop)
     {
@@ -48,14 +54,23 @@ void OwlDesktop::initialize()
 
     lines = d.getLines();
     cols = d.getCols();
-	OwlDimension dim;
-	dim.setX(0);
-	dim.setY(0);
-	dim.setHeigth(lines);
-	dim.setWidth(cols);
+    OwlDimension dim;
+    dim.setX(0);
+    dim.setY(0);
+    dim.setHeigth(lines);
+    dim.setWidth(cols);
 
-	desktop = new OwlWindow(dim, "Desktop");
-	desktop->insert(new OwlBackground(dim, ACS_BOARD));
+    desktop = new OwlWindow(dim, "Desktop");
+    setDefaultPalette(OwlColorPalette{
+        COLOR_PAIR(4),              // palBackground (0): blauwe achtergrond
+        COLOR_PAIR(4) | A_BOLD,     // palBorder (1): witte border op blauw
+        COLOR_PAIR(4) | A_BOLD,     // palText (2): witte tekst op blauw
+        COLOR_PAIR(4) | A_BOLD,     // palTitle (3): witte titel op blauw
+        cItemsel                    // palHotText (4)
+        });
+
+    background = new OwlBackground(dim, ACS_BOARD);
+    desktop->insert(background);
 
     OWL_DEBUG("OwlDesktop::initialize lines = " << lines << ", cols = " << cols);
     OWL_DEBUG("Owldesktop initialize completed");
@@ -65,6 +80,28 @@ void OwlDesktop::initialize()
 void OwlDesktop::setMenubar(OwlMenubar* mb)
 {
     menuBar = mb;
+}
+
+//--------------------------------------------------------------------
+void OwlDesktop::setStatusLine(OwlStatusLine* sl)
+{
+    statusLine = sl;
+
+    int usableHeight = (statusLine != 0 && lines > 1) ? (lines - 1) : lines;
+
+    if (desktop)
+    {
+        OwlDimension dim = desktop->getDimensions();
+        dim.setHeigth(usableHeight);
+        desktop->setDimensions(dim);
+    }
+
+    if (background)
+    {
+        OwlDimension bgDim = background->getDimensions();
+        bgDim.setHeigth(usableHeight);
+        background->setDimensions(bgDim);
+    }
 }
 
 //--------------------------------------------------------------------
@@ -78,27 +115,34 @@ void OwlDesktop::show()
 {
     if (desktop)
     {
-        desktop->paint(); // 1. Tekent eerst de achtergrond en alle vensters
+        desktop->paint();
+    }
+
+    if (statusLine)
+    {
+        statusLine->paint();
     }
 
     if (menuBar)
     {
-        menuBar->paint(); // 2. Tekent altijd als laatste de menubalk + submenu's erbovenop
+        menuBar->paint(); // Altijd als laatste zodat uitklapmenu's overal bovenop staan
     }
 
     OwlDisplay d;
-    d.show();             // 3. Roept één keer refresh() aan voor het hele scherm
+    d.show();
 }
 
 //--------------------------------------------------------------------
-int OwlDesktop::execView(OwlWindow* view)
+int OwlDesktop::execView(OwlWindow* view, bool autoDelete)
 {
     if (!view) return 0;
 
     view->setState(sfModal, true);
-    view->setModalRunning(true); // (of via een setter startModal())
+    view->setModalRunning(true);
     insert(view);
     show();
+
+    flushinp();
 
     OwlEvent event;
     OwlApplication* app = OwlApplication::getInstance();
@@ -108,7 +152,6 @@ int OwlDesktop::execView(OwlWindow* view)
         app->getEvent(&event);
         if (event.eventType != noEvent)
         {
-            // Stuur events ALLEEN naar het modale venster (de rest is geblokkeerd)
             view->handleEvent(&event);
             event.clear();
             show();
@@ -116,10 +159,11 @@ int OwlDesktop::execView(OwlWindow* view)
     }
 
     int result = view->getModalResult();
-
-    // Verwijder het modale venster uit de desktop en ruim het op
-    desktop->remove(view); // (zie hieronder)
-    delete view;
+    desktop->remove(view);
+    if (autoDelete)
+    {
+        delete view;
+    }
     show();
 
     return result;
@@ -140,6 +184,16 @@ int OwlDesktop::desktopWidth() const
 //--------------------------------------------------------------------
 void OwlDesktop::handleEvent(OwlEvent* event)
 {
+    // 0. Als de menubalk openstaat (na F10), krijgt die exclusief het event
+    if (menuBar && menuBar->getState(sfSelected))
+    {
+        menuBar->handleEvent(event);
+        if (menuBar->getState(sfSelected) || event->eventType == noEvent)
+        {
+            return;
+        }
+    }
+
     // 1. Stuur het event eerst naar het actieve venster op de desktop
     if (desktop)
     {
@@ -151,5 +205,30 @@ void OwlDesktop::handleEvent(OwlEvent* event)
     {
         menuBar->handleEvent(event);
     }
+
+    // 3. Als het event nog steeds niet is afgehandeld (bijv. F1/F3/Alt+X), geef het aan de statusbalk
+    if (event->eventType != noEvent && statusLine)
+    {
+        statusLine->handleEvent(event);
+    }
 }
 
+//--------------------------------------------------------------------
+void OwlDesktop::setDefaultPalette(const OwlColorPalette& pal)
+{
+    if (desktop != 0)
+    {
+        desktop->setPalette(pal);
+    }
+}
+
+//--------------------------------------------------------------------
+const OwlColorPalette& OwlDesktop::getDefaultPalette() const
+{
+    static const OwlColorPalette emptyPalette;
+    if (desktop != 0)
+    {
+        return desktop->getPalette();
+    }
+    return emptyPalette;
+}

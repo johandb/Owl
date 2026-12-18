@@ -16,6 +16,15 @@
 #define Uses_OwlMenubar
 #define Uses_OwlEvent
 #define Uses_OwlMessageBox
+#define Uses_OwlLabel
+#define Uses_OwlInputLine
+#define Uses_OwlList
+#define Uses_OwlButton
+#define Uses_OwlDialog
+#define Uses_OwlCheckBox
+#define Uses_OwlRadioButtonGroup
+#define Uses_OwlTable
+#define Uses_OwlStatusLine
 
 #include <Owl.h>
 
@@ -33,20 +42,60 @@ const int cmExit = 4;
 const int cmCopy = 6;
 const int cmDelete = 7;
 const int cmAbout = 9;
+const int cmTableDemo = 10;
+
+const int cmBrowse = 30;
+
+// Button values
+const int cmShowGreeting = 20;
+
+struct OpenFileData
+{
+	std::string fileName;
+	std::string filter;
+	std::vector<std::string> selectedCities;
+};
+
+struct SettingsData
+{
+	bool readOnly;
+	int sortMode;
+	std::string folder;
+};
 
 class MyApp : public OwlApplication
 {
-public :
+public:
 	MyApp(OwlEnvironment* env);
 	virtual ~MyApp();
 
 	virtual OwlMenubar* initMenubar();
+	virtual OwlStatusLine* initStatusLine();
 	virtual void handleEvent(OwlEvent* event) override;
+	void init();
+
+	int openFile(const std::string& defaultFilter);
+	void handleOpenFile();
+	void newFile(std::string msg);
+	void showGreeting();
+	void cmOk(OwlDialog* dlg);
+	
+	void cmSettingsOk(OwlDialog* dlg, SettingsData* settings);
+	void showSettingsResult(const SettingsData* settings);
+
+private:
+	OwlInputLine* nameInput;
+	OwlInputLine* cityInput;
 };
 
 MyApp::MyApp(OwlEnvironment* env)
-	  : OwlApplication(env)
+	: OwlApplication(env)
 {
+	nameInput = new OwlInputLine(12, 2, 22);
+	nameInput->setData("Johan");
+
+	cityInput = new OwlInputLine(12, 4, 22);
+	cityInput->setData("Rotterdam");
 }
 
 MyApp::~MyApp()
@@ -55,11 +104,8 @@ MyApp::~MyApp()
 
 void MyApp::handleEvent(OwlEvent* event)
 {
-	// 1. Laat de basisklasse (OwlApplication) het event eerst verwerken.
-	//    Dit stuurt het event door naar de desktop en de menubalk.
 	OwlApplication::handleEvent(event);
 
-	// 2. Controleer of er een commando-event is teruggekomen (bijv. na Enter of sneltoets in het menu)
 	if (event->eventType == commandEvent)
 	{
 		switch (event->command)
@@ -70,15 +116,82 @@ void MyApp::handleEvent(OwlEvent* event)
 			event->clear();
 			break;
 
-		case cmFileOpen: // Commando 2 ("~O~pen...")
-			messageBox("Info", "Open File is nog niet geimplementeerd.");
-			event->clear();
-			break;
-
 		case cmChangeDir:
-			messageBox("Info", "Change dir is nog niet geimplementeerd.");
+		{
+			SettingsData settings;
+			settings.readOnly = false;
+			settings.sortMode = 1;
+			settings.folder = "C:\\Workspace";
+
+			OwlDialog* dlg = new OwlDialog(14, 44, "Instellingen");
+			OwlCheckBox* readOnlyBox = new OwlCheckBox(2, 2, "Alleen-~l~ezen", settings.readOnly);
+			OwlRadioButtonGroup* sortGroup = new OwlRadioButtonGroup(
+				2, 4, 24,
+				{ "~N~aam", "~D~atum", "~G~rootte" },
+				settings.sortMode
+			);
+			OwlInputLine* folderInput = new OwlInputLine(12, 8, 28);
+
+			dlg->insert(readOnlyBox);
+			dlg->insert(sortGroup);
+			dlg->insert(new OwlLabel(2, 8, "~M~ap:", folderInput));
+			dlg->insert(folderInput);
+			dlg->insert(new OwlButton(8, 10, 11, "~O~K", cmOK, true));
+			dlg->insert(new OwlButton(23, 10, 12, "~C~ancel", cmCancel));
+
+			execDialog(dlg, &settings, this, &MyApp::showSettingsResult);
+
 			event->clear();
 			break;
+		}
+
+		case cmTableDemo:
+		{
+			int selectedRow = 0;
+
+			OwlDialog* dlg = new OwlDialog(13, 44, "Tabel demo");
+			OwlTable* table = new OwlTable(2, 2, 38, 7);
+
+			table->setColumns({
+				{ "ID", 4 },
+				{ "Naam", 14 },
+				{ "Stad", 14 },
+				{ "Land", 12 },
+				{ "Opmerking", 20 }
+				});
+
+			table->setRows({
+				{ "1", "Johan", "Rotterdam", "Nederland", "Ontwikkelaar OwlLib" },
+				{ "2", "Sanne", "Amsterdam", "Nederland", "UI en menu test" },
+				{ "3", "Bram", "Utrecht", "Nederland", "Horizontaal scroll" },
+				{ "4", "Lotte", "Den Haag", "Nederland", "Verticaal scroll" },
+				{ "5", "Daan", "Eindhoven", "Nederland", "Record koppeling" },
+				{ "6", "Emma", "Groningen", "Nederland", "Zesde rij" },
+				{ "7", "Milan", "Tilburg", "Nederland", "Zevende rij" },
+				{ "8", "Julia", "Almere", "Nederland", "Achtste rij" },
+				{ "9", "Sem", "Breda", "Nederland", "Negende rij" },
+				{ "10", "Tess", "Nijmegen", "Nederland", "Tiende rij" }
+				});
+
+			table->setOnActivate([this](int row, int col, const std::string& cell) {
+				messageBox(
+					"Cel gekozen",
+					"Rij " + std::to_string(row) + ", kolom " + std::to_string(col) + ": " + cell
+				);
+			});
+
+			dlg->insert(table);
+			dlg->insert(new OwlButton(8, 10, 11, "~O~K", cmOK, true));
+			dlg->insert(new OwlButton(23, 10, 12, "~C~ancel", cmCancel));
+
+			int result = execDialog(dlg, &selectedRow);
+			if (result == cmOK)
+			{
+				messageBox("Gekozen rij", "Index: " + std::to_string(selectedRow));
+			}
+			event->clear();
+			break;
+		}
 
 		case cmAbout: // Commando 9 ("~A~bout...")
 			messageBox("About Owl", "Owl TUI Framework v1.0");
@@ -89,11 +202,120 @@ void MyApp::handleEvent(OwlEvent* event)
 	}
 }
 
+void MyApp::showSettingsResult(const SettingsData* settings)
+{
+	std::string msg = settings->folder +
+		" | readOnly=" + (settings->readOnly ? "ja" : "nee") +
+		" | sort=" + std::to_string(settings->sortMode);
+	messageBox("Instellingen Result", msg);
+}
+
+void MyApp::cmSettingsOk(OwlDialog* dlg, SettingsData* settings)
+{
+	if (dlg != nullptr && settings != nullptr)
+	{
+		dlg->getRecord(settings);
+		std::string msg = settings->folder +
+			" | readOnly=" + (settings->readOnly ? "ja" : "nee") +
+			" | sort=" + std::to_string(settings->sortMode);
+		messageBox("Instellingen", msg);
+		dlg->endModal(cmOK);
+	}
+}
+
+void MyApp::showGreeting()
+{
+	messageBox("Invoer", nameInput->getData() + " - " + cityInput->getData());
+}
+
+int MyApp::openFile(const std::string& defaultFilter)
+{
+	OpenFileData data;
+	data.fileName = "test.txt";
+	data.filter = defaultFilter;
+	data.selectedCities = { cityInput->getData() };
+
+	OwlDialog* dlg = new OwlDialog(17, 46, "Open bestand");
+	OwlInputLine* fileInput = new OwlInputLine(14, 2, 28);
+	OwlInputLine* filterInput = new OwlInputLine(14, 4, 28);
+	OwlList* cityList = new OwlList(
+		14, 6, 28, 5,
+		OwlListSelectionMode::Multi,
+		OwlListRecordType::Text
+	);
+	cityList->setItems({
+		"Amsterdam",
+		"Rotterdam",
+		"Utrecht",
+		"Den Haag",
+		"Eindhoven",
+		"Groningen"
+		});
+
+	cityList->setOnActivate([fileInput](int index, const std::string& text) {
+		(void)index;
+		fileInput->setRecord(&text);
+	});
+
+	dlg->insert(new OwlLabel(2, 2, "~B~estand:", fileInput));
+	dlg->insert(fileInput);
+	dlg->insert(new OwlLabel(2, 4, "~F~ilter:", filterInput));
+	dlg->insert(filterInput);
+	dlg->insert(new OwlLabel(2, 6, "~S~tad:", cityList));
+	dlg->insert(cityList);
+	dlg->insert(new OwlButton(4, 13, 11, "~O~K", true, this, &MyApp::cmOk, dlg));
+
+	dlg->insert(new OwlButton(17, 13, 12, "~B~lader", cmBrowse));
+	dlg->insert(new OwlButton(31, 13, 12, "~C~ancel", cmCancel));
+
+	int result = execDialog(dlg, &data);
+	if (result != cmOK)
+	{
+		return -1;
+	}
+
+	return static_cast<int>(data.selectedCities.size());
+}
+
+void MyApp::handleOpenFile()
+{
+	int count = openFile("*.cpp");
+	if (count >= 0)
+	{
+		messageBox("Geopend", "Aantal gekozen steden: " + std::to_string(count));
+	}
+}
+
+void MyApp::newFile(std::string msg)
+{
+	messageBox("Nieuw", msg);
+}
+
+void MyApp::cmOk(OwlDialog* dlg)
+{
+	if (dlg != nullptr)
+	{
+		dlg->endModal(cmOK);
+	}
+}
+
+OwlStatusLine* MyApp::initStatusLine()
+{
+	OwlDesktop* dt = getDesktop();
+	return new OwlStatusLine(dt->desktopHeight() - 1, dt->desktopWidth(), {
+		OwlStatusItem("~F1~ Help", KEY_F(1), cmAbout),
+		OwlStatusItem("~F3~ Open", KEY_F(3), this, &MyApp::handleOpenFile),
+		OwlStatusItem("~F10~ Menu", KEY_F(10), 0),
+		OwlStatusItem("~Alt+X~ Exit", 'x', cmExit)
+		});
+}
+
 OwlMenubar* MyApp::initMenubar()
 {
 	OwlSubMenu& sub1 =
 		*new OwlSubMenu("~F~ile", cmFile) +
-		*new OwlMenuItem("~O~pen...", cmFileOpen) +
+		*new OwlMenuItem("~N~ew", this, &MyApp::newFile, std::string("Nieuw bestand aangemaakt")) +
+		*new OwlMenuItem("~O~pen...", this, &MyApp::handleOpenFile) +
 		*new OwlMenuItem("~C~hange dir...", cmChangeDir) +
 		newLine() +
 		*new OwlMenuItem("E~x~it", cmExit);
@@ -101,7 +323,9 @@ OwlMenubar* MyApp::initMenubar()
 	OwlSubMenu& sub2 =
 		*new OwlSubMenu("~E~dit", cmEdit) +
 		*new OwlMenuItem("~C~opy...", cmCopy) +
-		*new OwlMenuItem("~D~elete...", cmDelete);
+		*new OwlMenuItem("~D~elete...", cmDelete) +
+		newLine() +
+		*new OwlMenuItem("~T~abel...", cmTableDemo);
 
 	OwlSubMenu& sub3 =
 		*new OwlSubMenu("~H~elp", cmHelp) +
@@ -111,23 +335,32 @@ OwlMenubar* MyApp::initMenubar()
 	return menuBar;
 }
 
+void MyApp::init()
+{
+	OwlDesktop* deskTop = OwlApplication::getInstance()->getDesktop();
+
+	OwlFrameWindow* mainWindow = new OwlFrameWindow(3, 3, 10, 40, "Main");
+	mainWindow->insert(new OwlLabel(2, 2, "~N~aam:", nameInput));
+	mainWindow->insert(nameInput);
+	mainWindow->insert(new OwlLabel(2, 4, "~S~tad:", cityInput));
+	mainWindow->insert(cityInput);
+	mainWindow->insert(new OwlButton(12, 6, 12, "~T~oon", this, &MyApp::showGreeting));
+
+	deskTop->insert(mainWindow);
+
+}
+
 int main()
 {
 	OwlConfig cfg("owl.properties");
 
 	OwlEnvironment env;
-	env.logfile = cfg.getProperty("logfile");;
+	env.logfile = cfg.getProperty("logfile");
 	env.loglevel = OwlDebug;
 
 	MyApp app(&env);
-
-	OwlDesktop* deskTop = app.getDesktop();
-	OwlFrameWindow* mainWindow = new OwlFrameWindow(3, 3, 10, 10, "Main");
-	OwlWindow* w1 = new OwlWindow(15, 15, 5, 15, "w1");
-	deskTop->insert(w1);
-	deskTop->insert(mainWindow);
+	app.init();
 	app.run();
 
-    return 0;
+	return 0;
 }
-

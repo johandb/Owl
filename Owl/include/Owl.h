@@ -43,13 +43,57 @@
 #define INCLUDE_OWLBACKGROUND_H
 #endif
 
+#ifdef Uses_OwlDialog
+#define Uses_OwlFrameWindow
+#define INCLUDE_OWLDIALOG_H
+#endif
+
 #ifdef Uses_OwlFrameWindow
 #define INCLUDE_OWLFRAMEWINDOW_H
+#endif
+
+#ifdef Uses_OwlLabel
+#define Uses_OwlWindow
+#define INCLUDE_OWLLABEL_H
+#endif
+
+#ifdef Uses_OwlButton
+#define Uses_OwlWindow
+#define INCLUDE_OWLBUTTON_H
+#endif
+
+#ifdef Uses_OwlList
+#define Uses_OwlWindow
+#define INCLUDE_OWLLIST_H
+#endif
+
+#ifdef Uses_OwlTable
+#define Uses_OwlWindow
+#define INCLUDE_OWLTABLE_H
+#endif
+
+#ifdef Uses_OwlStatusLine
+#define INCLUDE_OWLSTATUSLINE_H
+#endif
+
+#ifdef Uses_OwlCheckBox
+#define Uses_OwlWindow
+#define INCLUDE_OWLCHECKBOX_H
+#endif
+
+#ifdef Uses_OwlRadioButtonGroup
+#define Uses_OwlWindow
+#define INCLUDE_OWLRADIOBUTTONGROUP_H
 #endif
 
 #ifdef Uses_OwlMessageBox
 #define Uses_OwlFrameWindow
 #define INCLUDE_OWLMESSAGEBOX_H
+#endif
+
+#ifdef Uses_OwlInputLine
+#define Uses_OwlWindow
+#define INCLUDE_OWLINPUTLINE_H
 #endif
 
 #ifdef Uses_OwlMenubar
@@ -87,8 +131,13 @@
 #endif
 
 #ifdef Uses_OwlEvent
+#define Uses_OwlColorPalette
 #define INCLUDE_OWLWINDOW_H
 #define INCLUDE_OWLEVENT_H
+#endif
+
+#ifdef Uses_OwlColorPalette
+#define INCLUDE_OWLCOLORPALETTE_H
 #endif
 
 
@@ -121,6 +170,10 @@
 #include <OwlDimension.h>
 #endif
 
+#if defined(INCLUDE_OWLCOLORPALETTE_H)
+#include <OwlColorPalette.h>
+#endif
+
 #if defined(INCLUDE_OWLEVENT_H)
 #include <OwlEvent.h>
 #endif
@@ -135,6 +188,42 @@
 
 #if defined(INCLUDE_OWLFRAMEWINDOW_H)
 #include <OwlFrameWindow.h>
+#endif
+
+#if defined(INCLUDE_OWLDIALOG_H)
+#include <OwlDialog.h>
+#endif
+
+#if defined(INCLUDE_OWLLABEL_H)
+#include <OwlLabel.h>
+#endif
+
+#if defined(INCLUDE_OWLLIST_H)
+#include <OwlList.h>
+#endif
+
+#if defined(INCLUDE_OWLTABLE_H)
+#include <OwlTable.h>
+#endif
+
+#if defined(INCLUDE_OWLSTATUSLINE_H)
+#include <OwlStatusLine.h>
+#endif
+
+#if defined(INCLUDE_OWLCHECKBOX_H)
+#include <OwlCheckBox.h>
+#endif
+
+#if defined(INCLUDE_OWLRADIOBUTTONGROUP_H)
+#include <OwlRadioButtonGroup.h>
+#endif
+
+#if defined(INCLUDE_OWLINPUTLINE_H)
+#include <OwlInputLine.h>
+#endif
+
+#if defined(INCLUDE_OWLBUTTON_H)
+#include <OwlButton.h>
 #endif
 
 #if defined(INCLUDE_OWLMESSAGEBOX_H)

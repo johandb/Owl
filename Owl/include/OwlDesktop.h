@@ -18,6 +18,8 @@ namespace owl
 {
 
 class OwlMenubar;
+class OwlStatusLine;
+class OwlBackground;
 
 //----------------------------------------------------------------
 class OwlDesktop
@@ -35,7 +37,12 @@ public:
     void setMenubar(OwlMenubar* menuBar);
 
     void handleEvent(OwlEvent* event);
-    int execView(OwlWindow* view);
+    int execView(OwlWindow* view, bool autoDelete = true);
+
+    void setStatusLine(OwlStatusLine* sl);
+
+    void setDefaultPalette(const OwlColorPalette& pal);
+    const OwlColorPalette& getDefaultPalette() const;
 
 private:
     void initialize();
@@ -46,6 +53,8 @@ private:
 
     OwlWindow* desktop;
     OwlMenubar* menuBar;
+    OwlStatusLine* statusLine;
+    OwlBackground* background;
 };
 
 }

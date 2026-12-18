@@ -11,11 +11,25 @@
 //-----------------------------------------------------------------------------------
 #define Uses_OwlWindow
 #define Uses_OwlEvent
+#define Uses_OwlApplication 
 
 #include <Owl.h>
 #include <algorithm>
 
 using namespace owl;
+
+namespace
+{
+	size_t alignUp(size_t offset, size_t alignment)
+	{
+		if (alignment <= 1)
+		{
+			return offset;
+		}
+		size_t remainder = offset % alignment;
+		return (remainder == 0) ? offset : (offset + alignment - remainder);
+	}
+}
 
 //-----------------------------------------------------------------------------------
 OwlWindow::OwlWindow()
@@ -40,6 +54,11 @@ OwlWindow::~OwlWindow()
 {
 	OWL_DEBUG("OwlWindow::~OwlWindow() : " << getTitle());
 
+	OwlApplication* app = OwlApplication::getInstance();
+	if (app != nullptr)
+	{
+		app->removeEventsForTarget(this);
+	}
 	// Cleanup child list
 	for (WL w = childList.begin(); w != childList.end(); ++w) {
 		OwlWindow* win = (*w);
@@ -110,13 +129,31 @@ void OwlWindow::restoreWindow()
 //-----------------------------------------------------------------------------------
 void OwlWindow::handleEvent(OwlEvent* event)
 {
-	// 1. Stuur het event eerst door naar het actieve child-venster
-	if (current != nullptr)
+	// 1. Eerst het actieve child-venster of control
+	OwlWindow* handledBy = current;
+	if (handledBy != nullptr)
 	{
-		current->handleEvent(event);
+		handledBy->handleEvent(event);
 	}
 
-	// 2. Als het event nog niet is afgehandeld, vang TAB op
+	// 2. Broadcast naar overige children (zoals OwlLabel en niet-actieve OwlButton)
+	if (event->eventType == keyEvent)
+	{
+		for (WL it = childList.begin(); it != childList.end(); ++it)
+		{
+			OwlWindow* child = *it;
+			if (child != handledBy)
+			{
+				child->handleEvent(event);
+				if (event->eventType != keyEvent)
+				{
+					break;
+				}
+			}
+		}
+	}
+
+	// 3. TAB-navigatie
 	if (event->eventType == keyEvent && event->key == kbTab)
 	{
 		if (selectNext() != nullptr)
@@ -129,11 +166,16 @@ void OwlWindow::handleEvent(OwlEvent* event)
 //--------------------------------------------------------------------
 void OwlWindow::insert(OwlWindow* child)
 {
+	if (child == nullptr)
+	{
+		return;
+	}
+
 	child->parent = this;
 	childList.push_back(child);
 
-	// Alleen selecteren als het child daadwerkelijk selecteerbaar is (geen Background/Menubar)
-	if (child->getState(sfSelectable))
+	// Alleen het eerste selecteerbare child krijgt automatisch focus
+	if (child->getState(sfSelectable) && current == nullptr)
 	{
 		child->select();
 	}
@@ -171,19 +213,21 @@ void OwlWindow::select()
 {
 	if (parent != nullptr)
 	{
-		// Deselecteer het huidige actieve venster bij de parent
 		if (parent->current != nullptr && parent->current != this)
 		{
 			parent->current->setState(sfSelected | sfFocused, false);
 		}
 
-		// Maak dit venster het nieuwe actieve venster
 		parent->current = this;
 		setState(sfSelected | sfFocused, true);
 
-		// Optioneel: breng het venster naar de voorgrond (achteraan in childList)
-		parent->childList.remove(this);
-		parent->childList.push_back(this);
+		// Alleen top-level vensters naar de voorgrond brengen;
+		// controls behouden hun vaste TAB-volgorde in childList.
+		if (getState(sfTopLevel))
+		{
+			parent->childList.remove(this);
+			parent->childList.push_back(this);
+		}
 	}
 }
 
@@ -335,4 +379,126 @@ std::string OwlWindow::toString() const
 		   << "]";
 	}
 	return ss.str();
+}
+
+//--------------------------------------------------------------------
+size_t OwlWindow::dataAlign() const
+{
+	size_t maxAlign = 1;
+	for (WL it = childList.begin(); it != childList.end(); ++it)
+	{
+		if (*it != nullptr && (*it)->dataSize() > 0)
+		{
+			size_t a = (*it)->dataAlign();
+			if (a > maxAlign)
+			{
+				maxAlign = a;
+			}
+		}
+	}
+	return maxAlign;
+}
+
+//--------------------------------------------------------------------
+size_t OwlWindow::dataSize() const
+{
+	size_t offset = 0;
+	size_t maxAlign = 1;
+
+	for (WL it = childList.begin(); it != childList.end(); ++it)
+	{
+		if (*it != nullptr)
+		{
+			size_t sz = (*it)->dataSize();
+			if (sz > 0)
+			{
+				size_t a = (*it)->dataAlign();
+				if (a > maxAlign)
+				{
+					maxAlign = a;
+				}
+				offset = alignUp(offset, a);
+				offset += sz;
+			}
+		}
+	}
+	return alignUp(offset, maxAlign);
+}
+
+//--------------------------------------------------------------------
+void OwlWindow::getRecord(void* rec)
+{
+	if (rec == nullptr)
+	{
+		return;
+	}
+
+	char* base = static_cast<char*>(rec);
+	size_t offset = 0;
+
+	for (WL it = childList.begin(); it != childList.end(); ++it)
+	{
+		if (*it != nullptr)
+		{
+			size_t sz = (*it)->dataSize();
+			if (sz > 0)
+			{
+				offset = alignUp(offset, (*it)->dataAlign());
+				(*it)->getRecord(base + offset);
+				offset += sz;
+			}
+		}
+	}
+}
+
+//--------------------------------------------------------------------
+void OwlWindow::setRecord(const void* rec)
+{
+	if (rec == nullptr)
+	{
+		return;
+	}
+
+	const char* base = static_cast<const char*>(rec);
+	size_t offset = 0;
+
+	for (WL it = childList.begin(); it != childList.end(); ++it)
+	{
+		if (*it != nullptr)
+		{
+			size_t sz = (*it)->dataSize();
+			if (sz > 0)
+			{
+				offset = alignUp(offset, (*it)->dataAlign());
+				(*it)->setRecord(base + offset);
+				offset += sz;
+			}
+		}
+	}
+}
+
+// In OwlWindow.cpp:
+void OwlWindow::setPalette(const OwlColorPalette& pal)
+{
+	palette = pal;
+}
+
+const OwlColorPalette& OwlWindow::getPalette() const
+{
+	return palette;
+}
+
+attr_t OwlWindow::mapColor(size_t role, attr_t fallback) const
+{
+	const OwlWindow* current = this;
+	while (current != nullptr)
+	{
+		if (current->palette.has(role))
+		{
+			return current->palette.map(role, fallback);
+		}
+		current = current->parent;
+	}
+
+	return fallback != 0 ? fallback : getColor();
 }

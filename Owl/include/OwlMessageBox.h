@@ -6,13 +6,17 @@
 namespace owl
 {
 
-    const int cmOK = 10;
-    const int cmCancel = 11;
+    enum OwlMessageMode
+    {
+        msgInfo,
+        msgWarning,
+        msgError
+    };
 
     class OwlMessageBox : public OwlFrameWindow
     {
     public:
-        OwlMessageBox(const std::string& title, const std::string& message);
+        OwlMessageBox(const std::string& title, const std::string& message, OwlMessageMode mode = msgInfo);
         virtual ~OwlMessageBox();
 
         virtual void paint();
@@ -20,10 +24,12 @@ namespace owl
 
     private:
         std::string message;
+        OwlMessageMode mode;
     };
 
     // Handige helper-functie (net zoals in Turbo Vision)
-    int messageBox(const std::string& title, const std::string& message);
+    int messageBox(const std::string& title, const std::string& message, OwlMessageMode mode = msgInfo);
+
 
 }
 
