@@ -91,7 +91,7 @@ namespace owl
         void processEvent();
 
     protected:
-        void initialize() throw (OwlException);
+        void initialize();
         bool running;
 
     private:

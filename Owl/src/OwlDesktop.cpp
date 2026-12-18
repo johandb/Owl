@@ -22,7 +22,7 @@ using namespace owl;
 
 //--------------------------------------------------------------------
 OwlDesktop::OwlDesktop()
-    : desktop(0), background(0), menuBar(0), statusLine(0)
+    : desktop(0), menuBar(0), statusLine(0), background(0) 
 {
     initialize();
 }

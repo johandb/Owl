@@ -41,7 +41,7 @@ OwlLogger* OwlLogger::getLogger()
 }
 
 //-----------------------------------------------------------------------------------
-void OwlLogger::initialize(const OwlLogLevel level, const std::string logfile) throw(OwlException)
+void OwlLogger::initialize(const OwlLogLevel level, const std::string logfile) 
 {
     this->logLevel = level;
     of.open(logfile.c_str(), std::ios::out);

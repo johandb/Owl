@@ -1,6 +1,6 @@
 CXX      := g++
 AR       := ar
-CXXFLAGS := -std=c++17 -O2 -Wall -Wextra -MMD -MP -Iinclude
+CXXFLAGS := -std=c++14 -O2 -Wall -Wextra -MMD -MP -Iinclude
 ARFLAGS  := rcs
 LDLIBS   := -lncurses
 

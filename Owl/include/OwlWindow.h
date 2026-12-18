@@ -88,7 +88,7 @@ public:
     std::string getTitle() const;
     attr_t getColor() const;
     attr_t getFrameColor() const;
-    void OwlWindow::setDimensions(const OwlDimension& dim);
+    void setDimensions(const OwlDimension& dim);
 
     // Setters
     void setColor(const attr_t color);

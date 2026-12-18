@@ -43,7 +43,7 @@ OwlApplication::~OwlApplication()
 }
 
 //-----------------------------------------------------------------------------------
-void OwlApplication::initialize() throw (OwlException)
+void OwlApplication::initialize()
 {
     if (instance == 0)
     {

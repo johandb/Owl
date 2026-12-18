@@ -19,7 +19,9 @@
 
 #include "OwlException.h"
 
+#ifdef _MSC_VER
 #pragma warning( disable : 4290 )
+#endif
 
 enum OwlLogLevel {OwlError, OwlWarn, OwlInfo, OwlDebug};
 
@@ -61,7 +63,7 @@ class OwlLogger
 public:
     static OwlLogger* getLogger();
 
-    void initialize(const OwlLogLevel level, const std::string logfile) throw(OwlException);
+    void initialize(const OwlLogLevel level, const std::string logfile);
     void log(const OwlLogLevel level, const std::string msg);
     
     void setLevel(const OwlLogLevel level);
