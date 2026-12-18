@@ -1,2 +1,26 @@
-﻿  OwlFileDialog.cpp
+﻿  OwlApplication.cpp
+  OwlBackground.cpp
+  OwlButton.cpp
+  OwlCheckBox.cpp
+  OwlConfig.cpp
+  OwlDesktop.cpp
+  OwlDialog.cpp
+  OwlDimension.cpp
+  OwlDisplay.cpp
+  OwlException.cpp
+  OwlFileDialog.cpp
+  OwlFrameWindow.cpp
+  OwlInputLine.cpp
+  OwlLabel.cpp
+  OwlList.cpp
+  OwlLogger.cpp
+  OwlMenubar.cpp
+  OwlMessageBox.cpp
+  OwlRadioButtonGroup.cpp
+  OwlStatusLine.cpp
+  Generating Code...
+  Compiling...
+  OwlTable.cpp
+  OwlWindow.cpp
+  Generating Code...
   Owl.vcxproj -> C:\Workspace\C++\OwlLib\Debug\Owl.lib

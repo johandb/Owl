@@ -75,7 +75,11 @@ void OwlLogger::log(const OwlLogLevel level, const std::string msg)
     {
 		time_t time_create = time(NULL);
 		struct tm now;
-		localtime_s(&now, &time_create);
+#ifdef _WIN32
+        localtime_s(&now, &time_create);
+#else
+        localtime_r(&time_create, &now);
+#endif
 
         of << std::right
            << std::setw(2) << std::setfill('0') << now.tm_mday << "-"
