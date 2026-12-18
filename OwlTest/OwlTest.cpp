@@ -304,9 +304,9 @@ OwlStatusLine* MyApp::initStatusLine()
 {
 	OwlDesktop* dt = getDesktop();
 	return new OwlStatusLine(dt->desktopHeight() - 1, dt->desktopWidth(), {
-		OwlStatusItem("~F1~ Help", KEY_F(1), cmAbout),
-		OwlStatusItem("~F3~ Open", KEY_F(3), this, &MyApp::handleOpenFile),
-		OwlStatusItem("~F10~ Menu", KEY_F(10), 0),
+		OwlStatusItem("~F1~ Help", kbF1, cmAbout),
+		OwlStatusItem("~F3~ Open", kbF3, this, &MyApp::handleOpenFile),
+		OwlStatusItem("~F10~ Menu", kbF10, 0),
 		OwlStatusItem("~Alt+X~ Exit", 'x', cmExit)
 		});
 }

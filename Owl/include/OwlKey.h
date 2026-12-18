@@ -33,6 +33,19 @@
 #define kbBackspace	KEY_BACKSPACE   // not on pc
 #define kbEnd		KEY_END         // end key
 
+#define kbF1        KEY_F(1)        // F1
+#define kbF2        KEY_F(2)        // F2
+#define kbF3        KEY_F(3)        // F3
+#define kbF4        KEY_F(4)        // F4
+#define kbF5        KEY_F(5)        // F5
+#define kbF6        KEY_F(6)        // F6
+#define kbF7        KEY_F(7)        // F7
+#define kbF8        KEY_F(8)        // F8
+#define kbF9        KEY_F(9)        // F9
+#define kbF10       KEY_F(10)       // F10
+#define kbF11       KEY_F(11)       // F11
+#define kbF12       KEY_F(12)       // F12
+
 #define kbBS        '\b'            // Backspace
 #define kbErase     KEY_BACKSPACE   // Erase key
 #define kbRubout    '^?'            // Rubout key
