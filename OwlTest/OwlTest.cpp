@@ -25,6 +25,7 @@
 #define Uses_OwlRadioButtonGroup
 #define Uses_OwlTable
 #define Uses_OwlStatusLine
+#define Uses_OwlFileDialog
 
 #include <Owl.h>
 
@@ -279,10 +280,10 @@ int MyApp::openFile(const std::string& defaultFilter)
 
 void MyApp::handleOpenFile()
 {
-	int count = openFile("*.cpp");
-	if (count >= 0)
+	std::string path;
+	if (fileDialog(path, "Open bestand", "*.cpp"))
 	{
-		messageBox("Geopend", "Aantal gekozen steden: " + std::to_string(count));
+		messageBox("Gekozen bestand", path, msgInfo);
 	}
 }
 

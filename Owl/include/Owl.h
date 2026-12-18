@@ -43,6 +43,11 @@
 #define INCLUDE_OWLBACKGROUND_H
 #endif
 
+#ifdef Uses_OwlFileDialog
+#define Uses_OwlDialog
+#define INCLUDE_OWLFILEDIALOG_H
+#endif
+
 #ifdef Uses_OwlDialog
 #define Uses_OwlFrameWindow
 #define INCLUDE_OWLDIALOG_H
@@ -192,6 +197,10 @@
 
 #if defined(INCLUDE_OWLDIALOG_H)
 #include <OwlDialog.h>
+#endif
+
+#if defined(INCLUDE_OWLFILEDIALOG_H)
+#include <OwlFileDialog.h>
 #endif
 
 #if defined(INCLUDE_OWLLABEL_H)

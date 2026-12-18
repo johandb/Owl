@@ -79,6 +79,7 @@
       <PreprocessorDefinitions>WIN32;_DEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <SDLCheck>true</SDLCheck>
       <AdditionalIncludeDirectories>..\Owl\include;..\Owl\pdc34dllw\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpp14</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -149,6 +150,7 @@
     <ClInclude Include="include\OwlColorPalette.h" />
     <ClInclude Include="include\OwlDialog.h" />
     <ClInclude Include="include\OwlEvent.h" />
+    <ClInclude Include="include\OwlFileDialog.h" />
     <ClInclude Include="include\OwlFrameWindow.h" />
     <ClInclude Include="include\Owl.h" />
     <ClInclude Include="include\OwlApplication.h" />
@@ -182,6 +184,7 @@
     <ClCompile Include="src\OwlDimension.cpp" />
     <ClCompile Include="src\OwlDisplay.cpp" />
     <ClCompile Include="src\OwlException.cpp" />
+    <ClCompile Include="src\OwlFileDialog.cpp" />
     <ClCompile Include="src\OwlFrameWindow.cpp" />
     <ClCompile Include="src\OwlInputLine.cpp" />
     <ClCompile Include="src\OwlLabel.cpp" />
