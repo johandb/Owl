@@ -153,6 +153,27 @@ void OwlRadioButtonGroup::paint()
 //-----------------------------------------------------------------------------------
 void OwlRadioButtonGroup::handleEvent(OwlEvent* event)
 {
+    if (event->eventType == mouseEvent)
+    {
+        if (!options.empty() && containsPoint(event->mouseX, event->mouseY))
+        {
+            int screenY = getDimensions().getY();
+            if (parent != nullptr)
+            {
+                screenY += parent->getDimensions().getY();
+            }
+
+            int clickedIndex = event->mouseY - screenY;
+            if (clickedIndex >= 0 && clickedIndex < static_cast<int>(options.size()))
+            {
+                select();
+                setSelectedIndex(clickedIndex);
+                event->clear();
+            }
+        }
+        return;
+    }
+
     if (event->eventType != keyEvent || options.empty())
     {
         return;

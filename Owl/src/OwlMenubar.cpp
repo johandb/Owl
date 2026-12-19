@@ -1,4 +1,4 @@
-//-----------------------------------------------------------------------------------
+﻿//-----------------------------------------------------------------------------------
 // Program   : OwlMenubar.cpp
 //
 // Doel      : Implementation of the OwlMenubar class
@@ -153,6 +153,96 @@ char OwlMenubar::getHotKey(const std::string& name)
 	return 0;
 }
 
+namespace
+{
+	int visibleMenuTextLength(const std::string& name)
+	{
+		int visibleLen = 0;
+		for (size_t i = 0; i < name.length(); ++i)
+		{
+			if (name[i] != kbTilde)
+			{
+				++visibleLen;
+			}
+		}
+		return visibleLen;
+	}
+}
+
+//-----------------------------------------------------------------------------------
+bool OwlMenubar::getSubMenuBounds(int& startX, int& startY, int& boxWidth, int& itemCount) const
+{
+	if (currentMenu == 0 || currentMenu->subMenu == 0)
+	{
+		return false;
+	}
+
+	OwlDimension dimension = getDimensions();
+
+	int activeMenuX = 0;
+	if (menus != 0)
+	{
+		int l = 2;
+		for (OwlMenuItem* top = menus->getItems(); top != 0; top = top->next)
+		{
+			if (top == currentMenu)
+			{
+				activeMenuX = l - 1;
+				break;
+			}
+			l += visibleMenuTextLength(top->getName()) + 2;
+		}
+	}
+
+	int maxWidth = 0;
+	itemCount = 0;
+	for (OwlMenuItem* item = currentMenu->subMenu->getItems(); item != 0; item = item->next)
+	{
+		int vis = visibleMenuTextLength(item->getName());
+		if (vis > maxWidth)
+		{
+			maxWidth = vis;
+		}
+		++itemCount;
+	}
+
+	boxWidth = maxWidth + 4;
+	startY = dimension.getY() + 1;
+	startX = activeMenuX;
+	if (startX + boxWidth > dimension.getWidth())
+	{
+		startX = dimension.getWidth() - boxWidth;
+	}
+	return true;
+}
+
+//-----------------------------------------------------------------------------------
+bool OwlMenubar::activateMenuItem(OwlMenuItem* item, OwlEvent* event)
+{
+	if (item == 0 || item->getName().empty() ||
+		(item->getCmd() == 0 && !item->hasAction()))
+	{
+		return false;
+	}
+
+	currentItem = item;
+	active = false;
+	setState(sfSelected, false);
+
+	if (item->hasAction())
+	{
+		event->clear();
+		item->executeAction();
+	}
+	else
+	{
+		event->eventType = commandEvent;
+		event->command = item->getCmd();
+		event->key = 0;
+	}
+	return true;
+}
+
 //-----------------------------------------------------------------------------------
 void OwlMenubar::paint()
 {
@@ -223,8 +313,11 @@ void OwlMenubar::paint()
 	b.writeLine(dimension.getY(), dimension.getX(), dimension.getWidth(), dimension.getHeight());
 
 	// 2. Teken het uitklapmenu als de menubalk actief is
-	if (active && currentMenu != 0 && currentMenu->subMenu != 0)
-	{
+	int startX = 0;
+	int startY = 0;
+	int boxWidth = 0;
+	int itemCount = 0;
+	if (active && getSubMenuBounds(startX, startY, boxWidth, itemCount)) {
 		OwlMenuItem* subItem = currentMenu->subMenu->getItems();
 
 		// Bereken de breedte op basis van het langste item
@@ -251,10 +344,19 @@ void OwlMenubar::paint()
 			startX = dimension.getWidth() - boxWidth;
 		}
 
+		// In OwlMenubar::paint(), vervang het tekenen van het uitklapmenu (stap 2) door:
+#ifdef OWL_WIDE_CURSES
+		attr_t teeLeft = 0x251C;  // ├
+		attr_t teeRight = 0x2524; // ┤
+#else
+		attr_t teeLeft = bLTEE;
+		attr_t teeRight = bRTEE;
+#endif
+
 		// Bovenrand
-		b.moveChar(bUL, 0, 1, cMenu);
-		b.moveChar(bHL, 1, boxWidth - 2, cMenu);
-		b.moveChar(bUR, boxWidth - 1, 1, cMenu);
+		b.moveChar(owlSingleUL, 0, 1, cMenu);
+		b.moveChar(owlSingleHL, 1, boxWidth - 2, cMenu);
+		b.moveChar(owlSingleUR, boxWidth - 1, 1, cMenu);
 		b.writeLine(startY, startX, boxWidth, 1);
 
 		// Submenu-items
@@ -265,10 +367,9 @@ void OwlMenubar::paint()
 
 			if (itemName.empty())
 			{
-				// Scheidingslijn met jouw bLTEE en bRTEE constanten!
-				b.moveChar(bLTEE, 0, 1, cMenu);
-				b.moveChar(bHL, 1, boxWidth - 2, cMenu);
-				b.moveChar(bRTEE, boxWidth - 1, 1, cMenu);
+				b.moveChar(teeLeft, 0, 1, cMenu);
+				b.moveChar(owlSingleHL, 1, boxWidth - 2, cMenu);
+				b.moveChar(teeRight, boxWidth - 1, 1, cMenu);
 			}
 			else
 			{
@@ -276,7 +377,7 @@ void OwlMenubar::paint()
 				attr_t rowColor = isSelectedItem ? cItemsel : cMenu;
 				attr_t hotColor = isSelectedItem ? cItemhot : cSelhotMenu;
 
-				b.moveChar(bVL, 0, 1, cMenu);
+				b.moveChar(owlSingleVL, 0, 1, cMenu);
 				b.moveChar(kbSpace, 1, boxWidth - 2, rowColor);
 
 				int col = 2;
@@ -299,7 +400,7 @@ void OwlMenubar::paint()
 						}
 					}
 				}
-				b.moveChar(bVL, boxWidth - 1, 1, cMenu);
+				b.moveChar(owlSingleVL, boxWidth - 1, 1, cMenu);
 			}
 
 			b.writeLine(curY++, startX, boxWidth, 1);
@@ -307,9 +408,9 @@ void OwlMenubar::paint()
 		}
 
 		// Onderrand
-		b.moveChar(bLL, 0, 1, cMenu);
-		b.moveChar(bHL, 1, boxWidth - 2, cMenu);
-		b.moveChar(bLR, boxWidth - 1, 1, cMenu);
+		b.moveChar(owlSingleLL, 0, 1, cMenu);
+		b.moveChar(owlSingleHL, 1, boxWidth - 2, cMenu);
+		b.moveChar(owlSingleLR, boxWidth - 1, 1, cMenu);
 		b.writeLine(curY, startX, boxWidth, 1);
 	}
 }
@@ -320,12 +421,91 @@ void OwlMenubar::handleEvent(OwlEvent* event)
 	// Laat eerst eventuele child-windows het event afhandelen
 	OwlWindow::handleEvent(event);
 
+	if (event->eventType == mouseEvent)
+	{
+		OwlDimension dimension = getDimensions();
+		int mx = event->mouseX;
+		int my = event->mouseY;
+
+		// A. Klik op de menubalk zelf (regel 0): hoofdmenu openen of wisselen
+		if (my == dimension.getY() && menus != 0)
+		{
+			OwlMenuItem* p = menus->getItems();
+			int l = 2;
+			while (p != 0)
+			{
+				int visibleLen = 0;
+				std::string name = p->getName();
+				for (size_t i = 0; i < name.length(); ++i)
+				{
+					if (name[i] != kbTilde)
+					{
+						++visibleLen;
+					}
+				}
+
+				if (mx >= l - 1 && mx <= l + visibleLen)
+				{
+					active = true;
+					setState(sfSelected, true);
+					currentMenu = p;
+					currentItem = (p->subMenu) ? p->subMenu->getItems() : 0;
+					event->clear();
+					return;
+				}
+
+				p = p->next;
+				l += visibleLen + 2;
+			}
+
+			// Klik op lege plek op regel 0: sluit open menu
+			if (active)
+			{
+				active = false;
+				setState(sfSelected, false);
+				currentItem = 0;
+				event->clear();
+			}
+			return;
+		}
+
+		// B. Menu staat open en er wordt lager op het scherm geklikt
+		int startX = 0;
+		int startY = 0;
+		int boxWidth = 0;
+		int itemCount = 0;
+		if (active && getSubMenuBounds(startX, startY, boxWidth, itemCount))
+		{
+			if (mx > startX && mx < startX + boxWidth - 1 &&
+				my >= startY + 1 && my <= startY + itemCount)
+			{
+				int targetIdx = my - (startY + 1);
+				OwlMenuItem* chosen = currentMenu->subMenu->getItems();
+				for (int idx = 0; idx < targetIdx && chosen != 0; ++idx)
+				{
+					chosen = chosen->next;
+				}
+
+				if (activateMenuItem(chosen, event))
+				{
+					return;
+				}
+			}
+
+			// Klik buiten het uitklapmenu: sluit het menu
+			active = false;
+			setState(sfSelected, false);
+			currentItem = 0;
+			event->clear();
+		}
+		return;
+	}
+
 	if (event->eventType != keyEvent)
 	{
 		return;
 	}
 
-	// 1. Menu activeren met F10 als het nog gesloten is
 	// 1. Menu activeren met F10 of Alt+<letter> als het nog gesloten is
 	if (!active)
 	{
@@ -415,24 +595,7 @@ void OwlMenubar::handleEvent(OwlEvent* event)
 		case kbReturn:  // Enter-toets (Unix/Linux)
 		case kbEnter:   // Enter-toets (Numpad)
 		case KEY_ENTER: // Enter
-			if (currentItem != 0 && (currentItem->getCmd() != 0 || currentItem->hasAction()))
-			{
-				OwlMenuItem* chosen = currentItem;
-				active = false;
-				setState(sfSelected, false);
-
-				if (chosen->hasAction())
-				{
-					event->clear();
-					chosen->executeAction();
-				}
-				else
-				{
-					event->eventType = commandEvent;
-					event->command = chosen->getCmd();
-					event->key = 0;
-				}
-			}
+			activateMenuItem(currentItem, event);
 			break;
 
 		default:

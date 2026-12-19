@@ -143,34 +143,41 @@ void OwlButton::paint()
 }
 
 //-----------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------
 void OwlButton::handleEvent(OwlEvent* event)
 {
-    if (event->eventType != keyEvent)
-    {
-        return;
-    }
-
     bool trigger = false;
 
-    if (getState(sfSelected) &&
-        (event->key == kbEnter || event->key == kbReturn || event->key == KEY_ENTER || event->key == kbSpace))
+    if (event->eventType == mouseEvent)
     {
-        trigger = true;
-    }
-    else
-    {
-        char altChar = altKeyToChar(event->key);
-        if (altChar != 0)
+        if (containsPoint(event->mouseX, event->mouseY))
         {
-            std::string rawTitle = getTitle();
-            size_t pos = rawTitle.find(kbTilde);
-            if (pos != std::string::npos && pos + 1 < rawTitle.length())
+            select();
+            trigger = true;
+        }
+    }
+    else if (event->eventType == keyEvent)
+    {
+        if (getState(sfSelected) &&
+            (event->key == kbEnter || event->key == kbReturn || event->key == KEY_ENTER || event->key == kbSpace))
+        {
+            trigger = true;
+        }
+        else
+        {
+            char altChar = altKeyToChar(event->key);
+            if (altChar != 0)
             {
-                char hot = static_cast<char>(std::tolower(static_cast<unsigned char>(rawTitle[pos + 1])));
-                if (hot == altChar)
+                std::string rawTitle = getTitle();
+                size_t pos = rawTitle.find(kbTilde);
+                if (pos != std::string::npos && pos + 1 < rawTitle.length())
                 {
-                    select();
-                    trigger = true;
+                    char hot = static_cast<char>(std::tolower(static_cast<unsigned char>(rawTitle[pos + 1])));
+                    if (hot == altChar)
+                    {
+                        select();
+                        trigger = true;
+                    }
                 }
             }
         }

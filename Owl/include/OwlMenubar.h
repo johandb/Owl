@@ -147,6 +147,10 @@ private:
 	// Hulpmethodes om door je linked-list te navigeren
 	OwlMenuItem* getPrevItem(OwlMenuItem* head, OwlMenuItem* current);
 	OwlMenuItem* getNextItem(OwlMenuItem* head, OwlMenuItem* current);
+
+	bool getSubMenuBounds(int& startX, int& startY, int& boxWidth, int& itemCount) const;
+	bool activateMenuItem(OwlMenuItem* item, OwlEvent* event);
+
 };
 
 }

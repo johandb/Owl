@@ -14,25 +14,29 @@
 
 namespace owl
 {
-     class OwlWindow;
+    class OwlWindow;
 
-     enum EventType { noEvent, keyEvent, commandEvent };
+    enum EventType { noEvent, keyEvent, commandEvent, mouseEvent };
 
-     struct OwlEvent
-     {
+    struct OwlEvent
+    {
         int eventType = noEvent;
         int key = 0;
         int command = 0;
+        int mouseX = 0;
+        int mouseY = 0;
         OwlWindow* target = nullptr;
 
         void clear()
         {
-             eventType = noEvent;
-             key = 0;
-             command = 0;
-             target = nullptr;
+            eventType = noEvent;
+            key = 0;
+            command = 0;
+            mouseX = 0;
+            mouseY = 0;
+            target = nullptr;
         }
-     };
+    };
 }
 
 #endif

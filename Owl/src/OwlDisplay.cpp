@@ -58,6 +58,9 @@ void OwlDisplay::init()
         raw();
         noecho();
 
+        mousemask(BUTTON1_PRESSED | BUTTON1_CLICKED, nullptr);
+        mouseinterval(0); 
+
         nodelay(stdscr, FALSE);
         start_color();
 
@@ -122,6 +125,31 @@ int OwlDisplay::getCols() const
 void OwlDisplay::show()
 {
     refresh();
+}
+
+//--------------------------------------------------------------------
+bool OwlDisplay::getMouseClick(int& x, int& y)
+{
+    MEVENT ev;
+#ifdef PDC_WIDE
+    // PDCurses zonder NCURSES_MOUSE_VERSION gebruikt nc_getmouse() voor MEVENT
+    if (nc_getmouse(&ev) != OK)
+    {
+        return false;
+    }
+#else
+    if (getmouse(&ev) != OK)
+    {
+        return false;
+    }
+#endif
+    if (ev.bstate & (BUTTON1_PRESSED | BUTTON1_CLICKED))
+    {
+        x = ev.x;
+        y = ev.y;
+        return true;
+    }
+    return false;
 }
 
 //--------------------------------------------------------------------

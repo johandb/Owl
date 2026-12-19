@@ -109,6 +109,17 @@ void OwlCheckBox::paint()
 //-----------------------------------------------------------------------------------
 void OwlCheckBox::handleEvent(OwlEvent* event)
 {
+    if (event->eventType == mouseEvent)
+    {
+        if (containsPoint(event->mouseX, event->mouseY))
+        {
+            select();
+            toggle();
+            event->clear();
+        }
+        return;
+    }
+
     if (event->eventType != keyEvent)
     {
         return;

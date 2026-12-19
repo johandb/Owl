@@ -494,17 +494,19 @@ void OwlWindow::setRecord(const void* rec)
 	}
 }
 
-// In OwlWindow.cpp:
+//--------------------------------------------------------------------
 void OwlWindow::setPalette(const OwlColorPalette& pal)
 {
 	palette = pal;
 }
 
+//--------------------------------------------------------------------
 const OwlColorPalette& OwlWindow::getPalette() const
 {
 	return palette;
 }
 
+//--------------------------------------------------------------------
 attr_t OwlWindow::mapColor(size_t role, attr_t fallback) const
 {
 	const OwlWindow* current = this;
@@ -518,4 +520,49 @@ attr_t OwlWindow::mapColor(size_t role, attr_t fallback) const
 	}
 
 	return fallback != 0 ? fallback : getColor();
+}
+
+//--------------------------------------------------------------------
+bool OwlWindow::containsPoint(int px, int py) const
+{
+	OwlDimension dim = winattr.dimension;
+	int screenX = dim.getX();
+	int screenY = dim.getY();
+
+	for (const OwlWindow* p = parent; p != nullptr; p = p->parent)
+	{
+		OwlDimension pDim = p->winattr.dimension;
+		screenX += pDim.getX();
+		screenY += pDim.getY();
+	}
+
+	return px >= screenX
+		&& px < screenX + dim.getWidth()
+		&& py >= screenY
+		&& py < screenY + dim.getHeight();
+}
+
+//--------------------------------------------------------------------
+OwlWindow* OwlWindow::handleMouseClick(int px, int py)
+{
+	// Loop van bovenste venster (achteraan childList) naar onderste
+	for (auto rit = childList.rbegin(); rit != childList.rend(); ++rit)
+	{
+		OwlWindow* child = *rit;
+		if (child == nullptr || !child->containsPoint(px, py))
+		{
+			continue;
+		}
+
+		if (child->getState(sfSelectable))
+		{
+			child->select(); // Focus + bij sfTopLevel naar einde van childList
+		}
+
+		// Geef de klik door aan eventuele controls (knop, invoerveld) binnen child
+		OwlWindow* inner = child->handleMouseClick(px, py);
+		return (inner != nullptr) ? inner : child;
+	}
+
+	return nullptr;
 }

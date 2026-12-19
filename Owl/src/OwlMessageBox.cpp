@@ -121,6 +121,23 @@ void OwlMessageBox::paint()
 //--------------------------------------------------------------------
 void OwlMessageBox::handleEvent(OwlEvent* event)
 {
+    if (event->eventType == mouseEvent)
+    {
+        OwlDimension dim = getDimensions();
+        int btnWidth = 8; // lengte van "[  OK  ]"
+        int btnX = dim.getX() + (dim.getWidth() - btnWidth) / 2;
+        int btnY = dim.getY() + dim.getHeight() - 3;
+
+        if (event->mouseY == btnY &&
+            event->mouseX >= btnX &&
+            event->mouseX < btnX + btnWidth)
+        {
+            endModal(cmOK);
+            event->clear();
+        }
+        return;
+    }
+
     if (event->eventType == keyEvent)
     {
         if (event->key == kbEnter || event->key == kbReturn || event->key == KEY_ENTER || event->key == kbSpace)

@@ -195,6 +195,28 @@ int OwlDesktop::execView(OwlWindow* view, bool autoDelete)
         app->getEvent(&event);
         if (event.eventType != noEvent)
         {
+            // In OwlDesktop::execView, binnen while (view->isModalRunning()):
+            if (event.eventType == mouseEvent)
+            {
+                OwlWindow* hit = view->handleMouseClick(event.mouseX, event.mouseY);
+                if (hit != nullptr)
+                {
+                    hit->handleEvent(&event);
+                    if (event.eventType == commandEvent)
+                    {
+                        view->handleEvent(&event);
+                    }
+                }
+                else
+                {
+                    // Vangnet als OwlMessageBox een eigen child-afhandeling of schermcoördinaten gebruikt
+                    view->handleEvent(&event);
+                }
+
+                event.clear();
+                show();
+                continue;
+            }
             view->handleEvent(&event);
             event.clear();
             show();
@@ -235,6 +257,39 @@ void OwlDesktop::handleEvent(OwlEvent* event)
         {
             return;
         }
+    }
+
+    // 0b
+    if (event->eventType == mouseEvent)
+    {
+        if (menuBar && event->mouseY == 0)
+        {
+            menuBar->handleEvent(event);
+            if (event->eventType == mouseEvent)
+            {
+                event->clear();
+            }
+            return;
+        }
+
+        if (statusLine && event->mouseY >= lines - 1)
+        {
+            return;
+        }
+
+        if (desktop)
+        {
+            OwlWindow* hit = desktop->handleMouseClick(event->mouseX, event->mouseY);
+            if (hit != nullptr)
+            {
+                hit->handleEvent(event);
+                if (event->eventType == mouseEvent)
+                {
+                    event->clear();
+                }
+            }
+        }
+        return;
     }
 
     // 1. Stuur het event eerst naar het actieve venster op de desktop

@@ -85,6 +85,9 @@ public:
     const OwlColorPalette& getPalette() const;
     attr_t mapColor(size_t role, attr_t fallback = 0) const;
 
+    bool containsPoint(int px, int py) const;
+    OwlWindow* handleMouseClick(int px, int py);
+
     // Getters
     OwlDimension getDimensions() const;
     std::string getTitle() const;

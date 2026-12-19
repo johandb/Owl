@@ -94,6 +94,8 @@ public:
     attr_t getCharAt(int y, int x);
     void putChar(int y, int x, attr_t ch);
 
+    bool getMouseClick(int& x, int& y);
+
 private:
     OwlCell data[maxDataBuffer];
     static bool initialized;

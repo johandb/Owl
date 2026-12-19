@@ -168,6 +168,19 @@ void OwlApplication::getEvent(OwlEvent* event)
     {
         return;
     }
+    
+    if (ch == KEY_MOUSE)
+    {
+        int mx = 0;
+        int my = 0;
+        if (d.getMouseClick(mx, my))
+        {
+            event->eventType = mouseEvent;
+            event->mouseX = mx;
+            event->mouseY = my;
+        }
+        return;
+    }
 
 #ifdef PDCURSES
     if (ch >= ALT_A && ch <= ALT_Z)
