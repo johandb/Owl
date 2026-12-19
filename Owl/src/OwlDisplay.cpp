@@ -170,7 +170,8 @@ void OwlDisplay::putChar(int y, int x, attr_t ch)
 //--------------------------------------------------------------------
 void OwlDisplay::moveChar(attr_t ch, int pos, int len, attr_t attr)
 {
-    OwlCell cell = makeCell(static_cast<wchar_t>(ch), attr);
+    wchar_t wc = (ch == ACS_CKBOARD) ? static_cast<wchar_t>(0x2592) : static_cast<wchar_t>(ch);
+    OwlCell cell = makeCell(wc, attr);
     while (len-- && pos < maxDataBuffer)
     {
         data[pos++] = cell;
