@@ -126,6 +126,23 @@ void OwlWindow::restoreWindow()
     b.show();
 }
 
+//--------------------------------------------------------------------
+void OwlWindow::setFocus(OwlWindow* win)
+{
+	if (win == nullptr || !win->getState(sfSelectable))
+	{
+		return;
+	}
+
+	auto it = std::find(childList.begin(), childList.end(), win);
+	if (it == childList.end())
+	{
+		return;
+	}
+
+	win->select();
+}
+
 //-----------------------------------------------------------------------------------
 void OwlWindow::handleEvent(OwlEvent* event)
 {

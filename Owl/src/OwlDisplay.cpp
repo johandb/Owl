@@ -18,6 +18,26 @@ using namespace owl;
 
 bool OwlDisplay::initialized = false;
 
+namespace
+{
+    void putWideCell(int y, int x, attr_t ch)
+    {
+#if defined(PDC_WIDE)
+        cchar_t wch = static_cast<cchar_t>(ch);
+        mvadd_wch(y, x, &wch);
+#elif defined(OWL_WIDE_CURSES)
+        wchar_t wstr[2] = { static_cast<wchar_t>(ch & A_CHARTEXT), L'\0' };
+        attr_t attrs = ch & (A_ATTRIBUTES & ~A_COLOR);
+        short pair = static_cast<short>(PAIR_NUMBER(ch));
+        cchar_t wch;
+        setcchar(&wch, wstr, attrs, pair, nullptr);
+        mvadd_wch(y, x, &wch);
+#else
+        mvaddch(y, x, ch);
+#endif
+    }
+}
+
 //--------------------------------------------------------------------
 void OwlDisplay::init()
 {
@@ -104,16 +124,32 @@ void OwlDisplay::moveTo(int y, int x)
 //--------------------------------------------------------------------
 attr_t OwlDisplay::getCharAt(int y, int x)
 {
-    attr_t ch;
-
-    ch = mvinch(y, x);
-    return ch;
+#if defined(PDC_WIDE)
+    cchar_t wch = 0;
+    mvin_wch(y, x, &wch);
+    return static_cast<attr_t>(wch);
+#elif defined(OWL_WIDE_CURSES)
+    cchar_t wch;
+    if (mvin_wch(y, x, &wch) == ERR)
+    {
+        return 0;
+    }
+    wchar_t wstr[CCHARW_MAX] = { 0 };
+    attr_t attrs = A_NORMAL;
+    short pair = 0;
+    getcchar(&wch, wstr, &attrs, &pair, nullptr);
+    return (static_cast<attr_t>(wstr[0]) & A_CHARTEXT)
+        | (attrs & (A_ATTRIBUTES & ~A_COLOR))
+        | COLOR_PAIR(pair);
+#else
+    return mvinch(y, x);
+#endif
 }
 
 //--------------------------------------------------------------------
 void OwlDisplay::putChar(int y, int x, attr_t ch)
 {
-    mvaddch(y, x, ch);
+    putWideCell(y, x, ch);
 }
 
 //--------------------------------------------------------------------
@@ -186,8 +222,9 @@ void OwlDisplay::writeChar(int y, int x, attr_t ch, int len)
 {
     while (len--)
     {
-        mvaddch(y, x, ch);
+        putWideCell(y, x, ch);
     }
 }
+
 
 

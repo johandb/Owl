@@ -77,6 +77,8 @@ public:
     bool isModalRunning() const;
     void setModalRunning(bool running);
 
+    void setFocus(OwlWindow* win);
+
 	std::string toString() const;
 
     void setPalette(const OwlColorPalette& pal);
@@ -99,6 +101,8 @@ public:
     virtual void getRecord(void* rec);
     virtual void setRecord(const void* rec);
 
+    friend class OwlDesktop;
+
 protected:
     void saveWindow();
     void restoreWindow();
@@ -108,7 +112,6 @@ protected:
 	OwlWindow* parent;
 	OwlWindowList childList;
     OwlWindow* current;
-    OwlWindow* owner = nullptr;
 
     bool modalRunning;
     int modalResult;

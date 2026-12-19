@@ -21,7 +21,8 @@ namespace owl
         palBorder = 1,
         palText = 2,
         palTitle = 3,
-        palHotText = 4
+        palHotText = 4,
+        palActiveBorder = 5
     };
 
     class OwlColorPalette

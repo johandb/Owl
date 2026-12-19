@@ -33,8 +33,10 @@ public:
 
 	void insert(OwlWindow* child);
 	void show();
+    void selectNext();
 
     void setMenubar(OwlMenubar* menuBar);
+    void setFocus(OwlWindow* win);
 
     void handleEvent(OwlEvent* event);
     int execView(OwlWindow* view, bool autoDelete = true);

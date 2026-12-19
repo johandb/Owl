@@ -1,9 +1,9 @@
 CXX      := g++
 AR       := ar
 INC_DIR  := include
-CXXFLAGS := -std=c++14 -O2 -Wall -Wextra -MMD -MP -I$(INC_DIR)
+CXXFLAGS := -std=c++14 -O2 -Wall -Wextra -MMD -MP -D_XOPEN_SOURCE_EXTENDED=1 -I$(INC_DIR)
 ARFLAGS  := rcs
-LDLIBS   := -lncurses
+LDLIBS   := -lncursesw
 
 SRC_DIR   := src
 TST_DIR   := ../OwlTest

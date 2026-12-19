@@ -1,4 +1,4 @@
-//-----------------------------------------------------------------------------------
+﻿//-----------------------------------------------------------------------------------
 // Program    : Owl.h
 //
 // Purpose    : Header file Owl includes
@@ -10,6 +10,7 @@
 
 #ifndef _OWL_H
 #define	_OWL_H
+
 
 //--------------------------------------------------------------------
 #define Uses_OwlDisplay
@@ -37,6 +38,11 @@
 #ifdef Uses_OwlWindow
 #define Uses_OwlEvent 
 #define INCLUDE_OWLWINDOW_H
+#endif
+
+#ifdef Uses_OwlEditor
+#define Uses_OwlWindow 
+#define INCLUDE_OWLEDITOR_H
 #endif
 
 #ifdef Uses_OwlBackground
@@ -199,6 +205,10 @@
 #include <OwlDialog.h>
 #endif
 
+#if defined(INCLUDE_OWLEDITOR_H)
+#include <OwlEditor.h>
+#endif
+
 #if defined(INCLUDE_OWLFILEDIALOG_H)
 #include <OwlFileDialog.h>
 #endif
@@ -254,6 +264,51 @@
 #if defined(INCLUDE_OWLAPPLICATION_H)
 #include <OwlApplication.h>
 #endif
+
+#pragma once
+
+#if !defined(_WIN32) && !defined(_XOPEN_SOURCE_EXTENDED)
+#   define _XOPEN_SOURCE_EXTENDED 1
+#endif
+
+#if defined(PDC_WIDE) || defined(_XOPEN_SOURCE_EXTENDED) || defined(NCURSES_WIDECHAR)
+#   define OWL_WIDE_CURSES 1
+#endif
+
+namespace owl
+{
+#ifdef OWL_WIDE_CURSES
+    // Enkele lijnen (Unicode Box Drawing)
+    constexpr attr_t owlSingleUL = 0x250C; // ┌
+    constexpr attr_t owlSingleUR = 0x2510; // ┐
+    constexpr attr_t owlSingleLL = 0x2514; // └
+    constexpr attr_t owlSingleLR = 0x2518; // ┘
+    constexpr attr_t owlSingleHL = 0x2500; // ─
+    constexpr attr_t owlSingleVL = 0x2502; // │
+
+    // Dubbele lijnen (Unicode Box Drawing)
+    constexpr attr_t owlDoubleUL = 0x2554; // ╔
+    constexpr attr_t owlDoubleUR = 0x2557; // ╗
+    constexpr attr_t owlDoubleLL = 0x255A; // ╚
+    constexpr attr_t owlDoubleLR = 0x255D; // ╝
+    constexpr attr_t owlDoubleHL = 0x2550; // ═
+    constexpr attr_t owlDoubleVL = 0x2551; // ║
+#else
+    constexpr attr_t owlSingleUL = bUL;
+    constexpr attr_t owlSingleUR = bUR;
+    constexpr attr_t owlSingleLL = bLL;
+    constexpr attr_t owlSingleLR = bLR;
+    constexpr attr_t owlSingleHL = bHL;
+    constexpr attr_t owlSingleVL = bVL;
+
+    constexpr attr_t owlDoubleUL = bUL;
+    constexpr attr_t owlDoubleUR = bUR;
+    constexpr attr_t owlDoubleLL = bLL;
+    constexpr attr_t owlDoubleLR = bLR;
+    constexpr attr_t owlDoubleHL = bHL;
+    constexpr attr_t owlDoubleVL = bVL;
+#endif
+}
 
 
 #endif	/* _OWL_H */

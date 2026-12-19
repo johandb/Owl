@@ -149,6 +149,7 @@
     <ClInclude Include="include\OwlCheckBox.h" />
     <ClInclude Include="include\OwlColorPalette.h" />
     <ClInclude Include="include\OwlDialog.h" />
+    <ClInclude Include="include\OwlEditor.h" />
     <ClInclude Include="include\OwlEvent.h" />
     <ClInclude Include="include\OwlFileDialog.h" />
     <ClInclude Include="include\OwlFrameWindow.h" />
@@ -183,6 +184,7 @@
     <ClCompile Include="src\OwlDialog.cpp" />
     <ClCompile Include="src\OwlDimension.cpp" />
     <ClCompile Include="src\OwlDisplay.cpp" />
+    <ClCompile Include="src\OwlEditor.cpp" />
     <ClCompile Include="src\OwlException.cpp" />
     <ClCompile Include="src\OwlFileDialog.cpp" />
     <ClCompile Include="src\OwlFrameWindow.cpp" />

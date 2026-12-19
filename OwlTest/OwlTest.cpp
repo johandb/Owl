@@ -26,6 +26,7 @@
 #define Uses_OwlTable
 #define Uses_OwlStatusLine
 #define Uses_OwlFileDialog
+#define Uses_OwlEditor
 
 #include <Owl.h>
 
@@ -306,6 +307,7 @@ OwlStatusLine* MyApp::initStatusLine()
 	return new OwlStatusLine(dt->desktopHeight() - 1, dt->desktopWidth(), {
 		OwlStatusItem("~F1~ Help", kbF1, cmAbout),
 		OwlStatusItem("~F3~ Open", kbF3, this, &MyApp::handleOpenFile),
+		OwlStatusItem("~F6~ Next", KEY_F(6), getDesktop(), &OwlDesktop::selectNext),
 		OwlStatusItem("~F10~ Menu", kbF10, 0),
 		OwlStatusItem("~Alt+X~ Exit", 'x', cmExit)
 		});
@@ -340,15 +342,21 @@ void MyApp::init()
 {
 	OwlDesktop* deskTop = OwlApplication::getInstance()->getDesktop();
 
-	OwlFrameWindow* mainWindow = new OwlFrameWindow(3, 3, 10, 40, "Main");
+	OwlFrameWindow* mainWindow = new OwlFrameWindow(25, 3, 10, 40, "Main");
 	mainWindow->insert(new OwlLabel(2, 2, "~N~aam:", nameInput));
 	mainWindow->insert(nameInput);
 	mainWindow->insert(new OwlLabel(2, 4, "~S~tad:", cityInput));
 	mainWindow->insert(cityInput);
 	mainWindow->insert(new OwlButton(12, 6, 12, "~T~oon", this, &MyApp::showGreeting));
-
 	deskTop->insert(mainWindow);
 
+	OwlFrameWindow* editorWin = new OwlFrameWindow(2, 2, 10, 40, "Editor");
+	OwlEditor* editor = new OwlEditor(3, 3, 8, 38);
+	editor->loadFromFile("README.md");
+	editorWin->insert(editor);
+	deskTop->insert(editorWin);
+
+	deskTop->setFocus(mainWindow);
 }
 
 int main()

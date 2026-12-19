@@ -66,7 +66,8 @@ void OwlDesktop::initialize()
         COLOR_PAIR(4) | A_BOLD,     // palBorder (1): witte border op blauw
         COLOR_PAIR(4) | A_BOLD,     // palText (2): witte tekst op blauw
         COLOR_PAIR(4) | A_BOLD,     // palTitle (3): witte titel op blauw
-        cItemsel                    // palHotText (4)
+        cItemsel,                   // palHotText (4)
+        COLOR_PAIR(3) | A_BOLD      // palActiveBorder (5): gele border (actief)
         });
 
     background = new OwlBackground(dim,  ACS_CKBOARD);
@@ -131,6 +132,47 @@ void OwlDesktop::show()
     OwlDisplay d;
     d.show();
 }
+
+//--------------------------------------------------------------------
+void OwlDesktop::selectNext()
+{
+    if (desktop == 0)
+    {
+        return;
+    }
+
+    for (WL it = desktop->childList.begin(); it != desktop->childList.end(); ++it)
+    {
+        OwlWindow* win = *it;
+        if (win != nullptr &&
+            win != desktop->current &&
+            win->getState(sfTopLevel) &&
+            win->getState(sfSelectable))
+        {
+            win->select();
+            return;
+        }
+    }
+}
+
+//--------------------------------------------------------------------
+void OwlDesktop::setFocus(OwlWindow* win)
+{
+    if (win == nullptr || !win->getState(sfSelectable))
+    {
+        return;
+    }
+
+    // Gebruik hier dezelfde lijstnaam als in OwlDesktop::insert(...) en F6
+    auto it = std::find(desktop->childList.begin(), desktop->childList.end(), win);
+    if (it == desktop->childList.end())
+    {
+        return;
+    }
+
+    win->select();
+}
+
 
 //--------------------------------------------------------------------
 int OwlDesktop::execView(OwlWindow* view, bool autoDelete)
