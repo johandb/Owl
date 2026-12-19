@@ -20,12 +20,13 @@ class OwlWindow;
 class OwlBackground : public OwlWindow
 {
 public:
+	OwlBackground(OwlDimension dim, wchar_t ch);
 	OwlBackground(OwlDimension dim, attr_t ch);
 
 	virtual void paint();
 
 private:
-	attr_t bg;
+	wchar_t bg;
 };
 
 }

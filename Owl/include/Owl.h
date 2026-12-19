@@ -15,10 +15,6 @@
 #   define _XOPEN_SOURCE_EXTENDED 1
 #endif
 
-#if defined(PDC_WIDE) || defined(_XOPEN_SOURCE_EXTENDED) || defined(NCURSES_WIDECHAR)
-#   define OWL_WIDE_CURSES 1
-#endif
-
 //--------------------------------------------------------------------
 #define Uses_OwlDisplay
 #define Uses_OwlDimension
@@ -272,6 +268,11 @@
 #include <OwlApplication.h>
 #endif
 
+// Onderaan Owl.h, vlak voor namespace owl (ná #include <OwlApplication.h>):
+#if defined(PDC_WIDE) || (!defined(_WIN32) && (defined(_XOPEN_SOURCE_EXTENDED) || defined(NCURSES_WIDECHAR)))
+#   define OWL_WIDE_CURSES 1
+#endif
+
 namespace owl
 {
 #ifdef OWL_WIDE_CURSES
@@ -290,20 +291,29 @@ namespace owl
     constexpr wchar_t owlDoubleLR = 0x255D; // ╝
     constexpr wchar_t owlDoubleHL = 0x2550; // ═
     constexpr wchar_t owlDoubleVL = 0x2551; // ║
-#else
-    constexpr attr_t owlSingleUL = bUL;
-    constexpr attr_t owlSingleUR = bUR;
-    constexpr attr_t owlSingleLL = bLL;
-    constexpr attr_t owlSingleLR = bLR;
-    constexpr attr_t owlSingleHL = bHL;
-    constexpr attr_t owlSingleVL = bVL;
 
-    constexpr attr_t owlDoubleUL = bUL;
-    constexpr attr_t owlDoubleUR = bUR;
-    constexpr attr_t owlDoubleLL = bLL;
-    constexpr attr_t owlDoubleLR = bLR;
-    constexpr attr_t owlDoubleHL = bHL;
-    constexpr attr_t owlDoubleVL = bVL;
+    // Achtergrondvulling (Unicode Block Elements)
+    constexpr wchar_t owlShadeLight = 0x2591; // ░
+    constexpr wchar_t owlShadeMedium = 0x2592; // ▒
+    constexpr wchar_t owlShadeDark = 0x2593; // ▓
+#else
+    const attr_t owlSingleUL = bUL;
+    const attr_t owlSingleUR = bUR;
+    const attr_t owlSingleLL = bLL;
+    const attr_t owlSingleLR = bLR;
+    const attr_t owlSingleHL = bHL;
+    const attr_t owlSingleVL = bVL;
+
+    const attr_t owlDoubleUL = bUL;
+    const attr_t owlDoubleUR = bUR;
+    const attr_t owlDoubleLL = bLL;
+    const attr_t owlDoubleLR = bLR;
+    const attr_t owlDoubleHL = bHL;
+    const attr_t owlDoubleVL = bVL;
+
+    const attr_t owlShadeLight = ACS_CKBOARD;
+    const attr_t owlShadeMedium = ACS_CKBOARD;
+    const attr_t owlShadeDark = ACS_CKBOARD;
 #endif
 }
 
