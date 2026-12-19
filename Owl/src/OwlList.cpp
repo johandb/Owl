@@ -295,6 +295,37 @@ void OwlList::paint()
 //-----------------------------------------------------------------------------------
 void OwlList::handleEvent(OwlEvent* event)
 {
+    if (event->eventType == mouseEvent)
+    {
+        if (!items.empty() && containsPoint(event->mouseX, event->mouseY))
+        {
+            int screenX = getDimensions().getX();
+            int screenY = getDimensions().getY();
+            if (parent != nullptr)
+            {
+                OwlDimension pDim = parent->getDimensions();
+                screenX += pDim.getX();
+                screenY += pDim.getY();
+            }
+
+            int clickedIndex = topIndex + (event->mouseY - screenY);
+            if (clickedIndex >= 0 && clickedIndex < static_cast<int>(items.size()))
+            {
+                select();
+                setSelectedIndex(clickedIndex);
+
+                if (selectionMode == OwlListSelectionMode::Multi &&
+                    event->mouseX >= screenX && event->mouseX < screenX + 4)
+                {
+                    toggleItemMarked(clickedIndex);
+                }
+
+                event->clear();
+            }
+        }
+        return;
+    }
+
     if (event->eventType != keyEvent || !getState(sfSelected) || items.empty())
     {
         return;

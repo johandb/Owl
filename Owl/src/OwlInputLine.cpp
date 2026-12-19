@@ -89,6 +89,35 @@ void OwlInputLine::paint()
 //-----------------------------------------------------------------------------------
 void OwlInputLine::handleEvent(OwlEvent* event)
 {
+    if (event->eventType == mouseEvent)
+    {
+        if (containsPoint(event->mouseX, event->mouseY))
+        {
+            int screenX = getDimensions().getX();
+            if (parent != nullptr)
+            {
+                screenX += parent->getDimensions().getX();
+            }
+
+            select();
+
+            int clickedPos = firstPos + (event->mouseX - screenX);
+            int dataLen = static_cast<int>(data.length());
+            if (clickedPos < 0)
+            {
+                clickedPos = 0;
+            }
+            else if (clickedPos > dataLen)
+            {
+                clickedPos = dataLen;
+            }
+            curPos = clickedPos;
+
+            event->clear();
+        }
+        return;
+    }
+
     if (event->eventType != keyEvent || !getState(sfSelected))
     {
         return;

@@ -542,6 +542,46 @@ void OwlEditor::paint()
 //-----------------------------------------------------------------------------------
 void OwlEditor::handleEvent(OwlEvent* event)
 {
+    if (event->eventType == mouseEvent)
+    {
+        OwlDimension dim = getDimensions();
+        if (!lines.empty() &&
+            event->mouseX >= dim.getX() && event->mouseX < dim.getX() + dim.getWidth() &&
+            event->mouseY >= dim.getY() && event->mouseY < dim.getY() + dim.getHeight())
+        {
+            select();
+            clearSelection();
+
+            int clickedRow = topRow + (event->mouseY - dim.getY());
+            int maxRow = static_cast<int>(lines.size()) - 1;
+            if (clickedRow < 0)
+            {
+                clickedRow = 0;
+            }
+            else if (clickedRow > maxRow)
+            {
+                clickedRow = maxRow;
+            }
+            cursorRow = clickedRow;
+
+            int clickedCol = leftCol + (event->mouseX - dim.getX());
+            int lineLen = static_cast<int>(lines[static_cast<size_t>(cursorRow)].size());
+            if (clickedCol < 0)
+            {
+                clickedCol = 0;
+            }
+            else if (clickedCol > lineLen)
+            {
+                clickedCol = lineLen;
+            }
+            cursorCol = clickedCol;
+
+            ensureCursorVisible();
+            event->clear();
+        }
+        return;
+    }
+
     if (event->eventType != keyEvent)
     {
         return;

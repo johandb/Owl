@@ -344,6 +344,49 @@ void OwlTable::paint()
 //-----------------------------------------------------------------------------------
 void OwlTable::handleEvent(OwlEvent* event)
 {
+    if (event->eventType == mouseEvent)
+    {
+        if (containsPoint(event->mouseX, event->mouseY))
+        {
+            int screenX = getDimensions().getX();
+            int screenY = getDimensions().getY();
+            if (parent != nullptr)
+            {
+                OwlDimension pDim = parent->getDimensions();
+                screenX += pDim.getX();
+                screenY += pDim.getY();
+            }
+
+            select();
+
+            int dataOffset = event->mouseY - (screenY + 2);
+            if (!rows.empty() && dataOffset >= 0)
+            {
+                int clickedRow = topRow + dataOffset;
+                if (clickedRow >= 0 && clickedRow < static_cast<int>(rows.size()))
+                {
+                    setSelectedRow(clickedRow);
+                }
+            }
+
+            if (!columns.empty())
+            {
+                int fullX = leftCol + (event->mouseX - screenX);
+                for (int col = 0; col < static_cast<int>(columns.size()); ++col)
+                {
+                    if (fullX >= getColStartOffset(col) && fullX < getColEndOffset(col))
+                    {
+                        setSelectedCol(col);
+                        break;
+                    }
+                }
+            }
+
+            event->clear();
+        }
+        return;
+    }
+
     if (event->eventType != keyEvent || !getState(sfSelected))
     {
         return;
