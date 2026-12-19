@@ -20,20 +20,29 @@ bool OwlDisplay::initialized = false;
 
 namespace
 {
-    void putWideCell(int y, int x, attr_t ch)
+    OwlCell makeCell(wchar_t ch, attr_t attr)
+    {
+        OwlCell cell;
+        cell.ch = ch;
+        cell.attrs = attr & (A_ATTRIBUTES & ~A_COLOR);
+        cell.pair = static_cast<short>(PAIR_NUMBER(attr));
+        return cell;
+    }
+
+    void putWideCell(int y, int x, const OwlCell& cell)
     {
 #if defined(PDC_WIDE)
-        cchar_t wch = static_cast<cchar_t>(ch);
+        cchar_t wch = static_cast<cchar_t>(cell.ch)
+            | cell.attrs
+            | COLOR_PAIR(cell.pair);
         mvadd_wch(y, x, &wch);
 #elif defined(OWL_WIDE_CURSES)
-        wchar_t wstr[2] = { static_cast<wchar_t>(ch & A_CHARTEXT), L'\0' };
-        attr_t attrs = ch & (A_ATTRIBUTES & ~A_COLOR);
-        short pair = static_cast<short>(PAIR_NUMBER(ch));
+        wchar_t wstr[2] = { cell.ch, L'\0' };
         cchar_t wch;
-        setcchar(&wch, wstr, attrs, pair, nullptr);
+        setcchar(&wch, wstr, cell.attrs, cell.pair, nullptr);
         mvadd_wch(y, x, &wch);
 #else
-        mvaddch(y, x, ch);
+        mvaddch(y, x, static_cast<chtype>(cell.ch) | cell.attrs | COLOR_PAIR(cell.pair));
 #endif
     }
 }
@@ -149,16 +158,22 @@ attr_t OwlDisplay::getCharAt(int y, int x)
 //--------------------------------------------------------------------
 void OwlDisplay::putChar(int y, int x, attr_t ch)
 {
-    putWideCell(y, x, ch);
+    wchar_t wc = static_cast<wchar_t>(ch);
+    if (wc >= 0x2500 && wc <= 0x257F)
+    {
+        putWideCell(y, x, makeCell(wc, A_NORMAL));
+        return;
+    }
+    putWideCell(y, x, makeCell(static_cast<wchar_t>(ch & A_CHARTEXT), ch));
 }
 
 //--------------------------------------------------------------------
 void OwlDisplay::moveChar(attr_t ch, int pos, int len, attr_t attr)
 {
-    while (len--)
+    OwlCell cell = makeCell(static_cast<wchar_t>(ch), attr);
+    while (len-- && pos < maxDataBuffer)
     {
-        data[pos] &= ~A_ATTRIBUTES;
-        data[pos++] = (ch | attr);
+        data[pos++] = cell;
     }
 }
 
@@ -168,26 +183,27 @@ void OwlDisplay::moveBuf(const char *buf, int pos, int bpos,
 {
     bool flag = true;
 
-    while (bpos < len)
+    while (bpos < len && bpos < maxDataBuffer)
     {
         if (buf[pos] == '\0')
         {
             flag = false;
         }
-        data[bpos] &= ~A_ATTRIBUTES;
         if (flag)
         {
             if (buf[pos] == KEY_HOT)
             {
                 pos++;
-                data[bpos] = (buf[pos] | asel);
-            } else
-            {
-                data[bpos] = (buf[pos] | attr);
+                data[bpos] = makeCell(static_cast<unsigned char>(buf[pos]), asel);
             }
-        } else
+            else
+            {
+                data[bpos] = makeCell(static_cast<unsigned char>(buf[pos]), attr);
+            }
+        }
+        else
         {
-            data[bpos] = (' ' | attr);
+            data[bpos] = makeCell(L' ', attr);
         }
         pos++;
         bpos++;
@@ -199,8 +215,7 @@ void OwlDisplay::moveStr(const std::string& str, int pos, attr_t attr)
 {
     for (size_t i = 0; i < str.length() && (pos + static_cast<int>(i)) < maxDataBuffer; i++)
     {
-        data[pos + i] &= ~A_ATTRIBUTES;
-        data[pos + i] = (static_cast<unsigned char>(str[i]) | attr);
+        data[pos + i] = makeCell(static_cast<unsigned char>(str[i]), attr);
     }
 }
 
@@ -209,22 +224,25 @@ void OwlDisplay::writeLine(int y, int x, int len, int count)
 {
     for (int i = 0; i < count; i++)
     {
-        for (int pos = 0; pos < len; pos++)
+        for (int pos = 0; pos < len && pos < maxDataBuffer; pos++)
         {
-            writeChar(y + i, x + pos, data[pos], 1);
+            putWideCell(y + i, x + pos, data[pos]);
         }
     }
-
 }
 
 //--------------------------------------------------------------------
 void OwlDisplay::writeChar(int y, int x, attr_t ch, int len)
 {
+    wchar_t wc = static_cast<wchar_t>(ch);
+    OwlCell cell = (wc >= 0x2500 && wc <= 0x257F)
+        ? makeCell(wc, A_NORMAL)
+        : makeCell(static_cast<wchar_t>(ch & A_CHARTEXT), ch);
+
     while (len--)
     {
-        putWideCell(y, x, ch);
+        putWideCell(y, x, cell);
     }
 }
-
 
 

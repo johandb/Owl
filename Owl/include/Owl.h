@@ -11,6 +11,13 @@
 #ifndef _OWL_H
 #define	_OWL_H
 
+#if !defined(_WIN32) && !defined(_XOPEN_SOURCE_EXTENDED)
+#   define _XOPEN_SOURCE_EXTENDED 1
+#endif
+
+#if defined(PDC_WIDE) || defined(_XOPEN_SOURCE_EXTENDED) || defined(NCURSES_WIDECHAR)
+#   define OWL_WIDE_CURSES 1
+#endif
 
 //--------------------------------------------------------------------
 #define Uses_OwlDisplay
@@ -265,34 +272,24 @@
 #include <OwlApplication.h>
 #endif
 
-#pragma once
-
-#if !defined(_WIN32) && !defined(_XOPEN_SOURCE_EXTENDED)
-#   define _XOPEN_SOURCE_EXTENDED 1
-#endif
-
-#if defined(PDC_WIDE) || defined(_XOPEN_SOURCE_EXTENDED) || defined(NCURSES_WIDECHAR)
-#   define OWL_WIDE_CURSES 1
-#endif
-
 namespace owl
 {
 #ifdef OWL_WIDE_CURSES
     // Enkele lijnen (Unicode Box Drawing)
-    constexpr attr_t owlSingleUL = 0x250C; // ┌
-    constexpr attr_t owlSingleUR = 0x2510; // ┐
-    constexpr attr_t owlSingleLL = 0x2514; // └
-    constexpr attr_t owlSingleLR = 0x2518; // ┘
-    constexpr attr_t owlSingleHL = 0x2500; // ─
-    constexpr attr_t owlSingleVL = 0x2502; // │
+    constexpr wchar_t owlSingleUL = 0x250C; // ┌
+    constexpr wchar_t owlSingleUR = 0x2510; // ┐
+    constexpr wchar_t owlSingleLL = 0x2514; // └
+    constexpr wchar_t owlSingleLR = 0x2518; // ┘
+    constexpr wchar_t owlSingleHL = 0x2500; // ─
+    constexpr wchar_t owlSingleVL = 0x2502; // │
 
     // Dubbele lijnen (Unicode Box Drawing)
-    constexpr attr_t owlDoubleUL = 0x2554; // ╔
-    constexpr attr_t owlDoubleUR = 0x2557; // ╗
-    constexpr attr_t owlDoubleLL = 0x255A; // ╚
-    constexpr attr_t owlDoubleLR = 0x255D; // ╝
-    constexpr attr_t owlDoubleHL = 0x2550; // ═
-    constexpr attr_t owlDoubleVL = 0x2551; // ║
+    constexpr wchar_t owlDoubleUL = 0x2554; // ╔
+    constexpr wchar_t owlDoubleUR = 0x2557; // ╗
+    constexpr wchar_t owlDoubleLL = 0x255A; // ╚
+    constexpr wchar_t owlDoubleLR = 0x255D; // ╝
+    constexpr wchar_t owlDoubleHL = 0x2550; // ═
+    constexpr wchar_t owlDoubleVL = 0x2551; // ║
 #else
     constexpr attr_t owlSingleUL = bUL;
     constexpr attr_t owlSingleUR = bUR;
@@ -309,7 +306,6 @@ namespace owl
     constexpr attr_t owlDoubleVL = bVL;
 #endif
 }
-
 
 #endif	/* _OWL_H */
 

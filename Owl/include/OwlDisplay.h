@@ -61,6 +61,13 @@ const int maxDataBuffer = 256;
 #define KEY_HOT			'&'
 
 //----------------------------------------------------------------
+struct OwlCell
+{
+    wchar_t ch = L' ';
+    attr_t attrs = A_NORMAL;
+    short pair = 0;
+};
+
 class OwlDisplay
 {
 public:
@@ -88,7 +95,7 @@ public:
     void putChar(int y, int x, attr_t ch);
 
 private:
-    attr_t data[maxDataBuffer];
+    OwlCell data[maxDataBuffer];
     static bool initialized;
 };
 

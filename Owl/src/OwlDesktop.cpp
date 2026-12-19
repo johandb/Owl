@@ -17,6 +17,7 @@
 #define Uses_OwlStatusLine
 
 #include <Owl.h>
+#include <algorithm>
 
 using namespace owl;
 
