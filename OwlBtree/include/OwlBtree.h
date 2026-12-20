@@ -1,5 +1,5 @@
-#ifndef COBOL_BTREE_H
-#define COBOL_BTREE_H
+#ifndef OWL_BTREE_H
+#define OWL_BTREE_H
 
 #include <cstdio>
 #include <cstdint>
@@ -128,4 +128,4 @@ private:
     void deleteSingleBt(const char* record);
 };
 
-#endif // COBOL_BTREE_H
+#endif // OWL_BTREE_H
