@@ -28,7 +28,11 @@
 #define Uses_OwlFileDialog
 #define Uses_OwlEditor
 
+#include <cstddef>
+#include <cstring>
+
 #include <Owl.h>
+#include <OwlBtree.h>
 
 using namespace owl;
 
@@ -64,6 +68,20 @@ struct SettingsData
 	int sortMode;
 	std::string folder;
 };
+
+
+struct KlantRecord
+{
+	char id[8];
+	char naam[20];
+	char stad[20];
+};
+
+template <size_t N>
+std::string fieldToString(const char(&field)[N])
+{
+	return std::string(field, ::strnlen(field, N));
+}
 
 class MyApp : public OwlApplication
 {
@@ -282,10 +300,91 @@ int MyApp::openFile(const std::string& defaultFilter)
 void MyApp::handleOpenFile()
 {
 	std::string path;
-	if (fileDialog(path, "Open bestand", "*.cpp"))
+	if (!fileDialog(path, "Open BTree bestand", "*.dat"))
 	{
-		messageBox("Gekozen bestand", path, msgInfo);
+		return;
 	}
+
+	OwlBTree bt;
+	bt.open(
+		path,
+		"r+",
+		static_cast<uint32_t>(offsetof(KlantRecord, id)),
+		static_cast<uint32_t>(sizeof(KlantRecord::id)),
+		static_cast<uint32_t>(sizeof(KlantRecord)),
+		OwlBTree::KeyType::STR
+	);
+
+	if (!bt.isOpen() || bt.getStatus() != "00")
+	{
+		messageBox("BTree fout", "Openen mislukt, status: " + bt.getStatus(), msgError);
+		return;
+	}
+
+	std::vector<OwlTable::RowRow> tableRows;
+	KlantRecord rec{};
+
+	while (true)
+	{
+		std::memset(&rec, 0, sizeof(rec));
+		bt.readNext(reinterpret_cast<char*>(&rec));
+		if (bt.getStatus() != "00")
+		{
+			break;
+		}
+		tableRows.push_back({
+			fieldToString(rec.id),
+			fieldToString(rec.naam),
+			fieldToString(rec.stad)
+			});
+	}
+
+	// Leeg of nieuw bestand: vul met 3 testrecords en laad ze direct in tableRows
+	if (tableRows.empty())
+	{
+		const KlantRecord samples[3] = {
+			{ "K001", "Johan", "Rotterdam" },
+			{ "K002", "Sanne", "Amsterdam" },
+			{ "K003", "Bram", "Utrecht" }
+		};
+
+		for (int i = 0; i < 3; ++i)
+		{
+			bt.write(reinterpret_cast<const char*>(&samples[i]));
+			tableRows.push_back({
+				fieldToString(samples[i].id),
+				fieldToString(samples[i].naam),
+				fieldToString(samples[i].stad)
+				});
+		}
+	}
+
+	bt.close();
+
+	int selectedRow = 0;
+	OwlDialog* dlg = new OwlDialog(14, 56, "BTree records");
+	OwlTable* table = new OwlTable(2, 2, 50, 8);
+
+	table->setColumns({
+		{ "ID", 8 },
+		{ "Naam", 20 },
+		{ "Stad", 20 }
+		});
+	table->setRows(tableRows);
+
+	table->setOnActivate([this](int row, int col, const std::string& cell)
+	{
+		messageBox(
+			"Cel gekozen",
+			"Rij " + std::to_string(row) + ", kolom " + std::to_string(col) + ": " + cell
+		);
+	});
+
+	dlg->insert(table);
+	dlg->insert(new OwlButton(14, 11, 11, "~O~K", cmOK, true));
+	dlg->insert(new OwlButton(29, 11, 12, "~C~ancel", cmCancel));
+
+	execDialog(dlg, &selectedRow);
 }
 
 void MyApp::newFile(std::string msg)

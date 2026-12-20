@@ -1,14 +1,20 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-VisualStudioVersion = 17.14.37906.3 d17.14
+VisualStudioVersion = 17.14.37906.3
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Owl", "Owl\Owl.vcxproj", "{7DB646BA-91C0-4C2D-AB0B-669C8A0B649E}"
+	ProjectSection(ProjectDependencies) = postProject
+		{FC6551AD-85D8-4B77-8BE4-FD2BA95E2D1B} = {FC6551AD-85D8-4B77-8BE4-FD2BA95E2D1B}
+	EndProjectSection
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "OwlTest", "OwlTest\OwlTest.vcxproj", "{D136E977-2ADC-4B39-AF40-85A3B9DDB924}"
 	ProjectSection(ProjectDependencies) = postProject
 		{7DB646BA-91C0-4C2D-AB0B-669C8A0B649E} = {7DB646BA-91C0-4C2D-AB0B-669C8A0B649E}
+		{FC6551AD-85D8-4B77-8BE4-FD2BA95E2D1B} = {FC6551AD-85D8-4B77-8BE4-FD2BA95E2D1B}
 	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "OwlBtree", "OwlBtree\OwlBtree.vcxproj", "{FC6551AD-85D8-4B77-8BE4-FD2BA95E2D1B}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -34,6 +40,14 @@ Global
 		{D136E977-2ADC-4B39-AF40-85A3B9DDB924}.Release|x64.Build.0 = Release|x64
 		{D136E977-2ADC-4B39-AF40-85A3B9DDB924}.Release|x86.ActiveCfg = Release|Win32
 		{D136E977-2ADC-4B39-AF40-85A3B9DDB924}.Release|x86.Build.0 = Release|Win32
+		{FC6551AD-85D8-4B77-8BE4-FD2BA95E2D1B}.Debug|x64.ActiveCfg = Debug|x64
+		{FC6551AD-85D8-4B77-8BE4-FD2BA95E2D1B}.Debug|x64.Build.0 = Debug|x64
+		{FC6551AD-85D8-4B77-8BE4-FD2BA95E2D1B}.Debug|x86.ActiveCfg = Debug|Win32
+		{FC6551AD-85D8-4B77-8BE4-FD2BA95E2D1B}.Debug|x86.Build.0 = Debug|Win32
+		{FC6551AD-85D8-4B77-8BE4-FD2BA95E2D1B}.Release|x64.ActiveCfg = Release|x64
+		{FC6551AD-85D8-4B77-8BE4-FD2BA95E2D1B}.Release|x64.Build.0 = Release|x64
+		{FC6551AD-85D8-4B77-8BE4-FD2BA95E2D1B}.Release|x86.ActiveCfg = Release|Win32
+		{FC6551AD-85D8-4B77-8BE4-FD2BA95E2D1B}.Release|x86.Build.0 = Release|Win32
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
