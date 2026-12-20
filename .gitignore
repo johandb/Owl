@@ -5,3 +5,7 @@ OwlTest/owl.log
 *.o
 *.a
 *.dat
+Owl/Release/
+OwlBtree/Release/
+OwlTest/Release/
+Release/

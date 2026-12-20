@@ -154,10 +154,17 @@
 #define INCLUDE_OWLCOLORPALETTE_H
 #endif
 
+#ifdef Uses_OwlHttpClient
+#define INCLUDE_OWLHTTPCLIENT_H
+#endif
 
 //--------------------------------------------------------------------
 #if defined(INCLUDE_OWLOBJECT_H)
 #include <OwlObject.h>
+#endif
+
+#if defined(INCLUDE_OWLHTTPCLIENT_H)
+#include <OwlHttpClient.h>
 #endif
 
 #if defined(INCLUDE_OWLCONFIG_H)

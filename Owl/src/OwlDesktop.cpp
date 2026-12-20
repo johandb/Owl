@@ -271,7 +271,6 @@ void OwlDesktop::handleEvent(OwlEvent* event)
             }
             return;
         }
-
         if (statusLine && event->mouseY >= lines - 1)
         {
             statusLine->handleEvent(event);
