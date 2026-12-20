@@ -118,7 +118,7 @@ void OwlStatusLine::paint()
             if (col + 2 < w)
             {
                 b.moveChar(kbSpace, col++, 1, normalAttr);
-                b.moveChar(bVL, col++, 1, normalAttr);
+                b.moveChar(owlSingleVL, col++, 1, normalAttr);
                 b.moveChar(kbSpace, col++, 1, normalAttr);
             }
             else
