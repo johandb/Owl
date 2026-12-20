@@ -274,6 +274,19 @@ void OwlDesktop::handleEvent(OwlEvent* event)
 
         if (statusLine && event->mouseY >= lines - 1)
         {
+            statusLine->handleEvent(event);
+            if (event->eventType == keyEvent && menuBar)
+            {
+                if (event->key == kbF10)
+                {
+                    event->key = kbF10;
+                }
+                menuBar->handleEvent(event);
+            }
+            if (event->eventType == mouseEvent)
+            {
+                event->clear();
+            }
             return;
         }
 

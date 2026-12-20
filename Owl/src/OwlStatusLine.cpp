@@ -1,4 +1,4 @@
-//-----------------------------------------------------------------------------------
+﻿//-----------------------------------------------------------------------------------
 // Program    : OwlStatusLine.cpp
 //
 // Doel       : Implementation for OwlStatusLine class
@@ -16,6 +16,28 @@
 #include <cctype>
 
 using namespace owl;
+
+namespace
+{
+    void triggerStatusItem(const OwlStatusItem& item, OwlEvent* event)
+    {
+        if (item.hasAction())
+        {
+            event->clear();
+            item.executeAction();
+        } else if (item.getCommand() != 0)
+        {
+            event->eventType = commandEvent;
+            event->command = item.getCommand();
+            event->key = 0;
+        } else if (item.getKey() != 0)
+        {
+            event->eventType = keyEvent;
+            event->key = item.getKey();
+            event->command = 0;
+        }
+    }
+}
 
 //-----------------------------------------------------------------------------------
 OwlStatusItem::OwlStatusItem(const std::string& label, int key, int command)
@@ -161,6 +183,54 @@ void OwlStatusLine::paint()
 //-----------------------------------------------------------------------------------
 void OwlStatusLine::handleEvent(OwlEvent* event)
 {
+    if (event->eventType == mouseEvent)
+    {
+        OwlDimension dim = getDimensions();
+        int w = dim.getWidth();
+        if (event->mouseY == dim.getY() && w > 0)
+        {
+            int col = dim.getX() + 1;
+            for (size_t idx = 0; idx < items.size() && col < dim.getX() + w; ++idx)
+            {
+                if (idx > 0)
+                {
+                    if (col + 2 < dim.getX() + w)
+                    {
+                        col += 3; // " │ "
+                    } else
+                    {
+                        break;
+                    }
+                }
+
+                int startCol = col;
+                const std::string& label = items[idx].getLabel();
+                for (size_t i = 0; i < label.length() && col < dim.getX() + w; ++i)
+                {
+                    if (label[i] != kbTilde)
+                    {
+                        ++col;
+                    } else if (i + 1 < label.length())
+                    {
+                        ++i;
+                        ++col;
+                        if (i + 1 < label.length() && label[i + 1] == kbTilde)
+                        {
+                            ++i;
+                        }
+                    }
+                }
+
+                if (event->mouseX >= startCol && event->mouseX < col)
+                {
+                    triggerStatusItem(items[idx], event);
+                    return;
+                }
+            }
+        }
+        return;
+    }
+
     if (event->eventType == keyEvent)
     {
         OWL_DEBUG("key=" + std::to_string(event->key) + " KEY_F(3)=" + std::to_string(KEY_F(3)));
@@ -186,17 +256,7 @@ void OwlStatusLine::handleEvent(OwlEvent* event)
 
         if (matched)
         {
-            if (item.hasAction())
-            {
-                event->clear();
-                item.executeAction();
-            }
-            else if (item.getCommand() != 0)
-            {
-                event->eventType = commandEvent;
-                event->command = item.getCommand();
-                event->key = 0;
-            }
+            triggerStatusItem(item, event);
             return;
         }
     }
