@@ -8,6 +8,14 @@
 #include <vector>
 #include <memory>
 
+const std::string btSuccess         = "00";
+const std::string btEOF             = "10";
+const std::string btSequenceError   = "21";
+const std::string btDuplicateKey    = "22";
+const std::string btRecordNotFound  = "23";
+const std::string btIOError         = "30";
+const std::string btFileOpenError   = "39";
+
 class OwlBTree {
 public:
     static constexpr size_t PAGE_SIZE = 4096;

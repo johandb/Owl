@@ -19,6 +19,7 @@
 #define Uses_OwlLabel
 #define Uses_OwlInputLine
 #define Uses_OwlList
+#define Uses_OwlComboBox
 #define Uses_OwlButton
 #define Uses_OwlDialog
 #define Uses_OwlCheckBox
@@ -49,6 +50,7 @@ const int cmCopy = 6;
 const int cmDelete = 7;
 const int cmAbout = 9;
 const int cmTableDemo = 10;
+const int cmComboDemo = 11;
 
 const int cmBrowse = 30;
 
@@ -99,7 +101,7 @@ public:
 	void newFile(std::string msg);
 	void showGreeting();
 	void cmOk(OwlDialog* dlg);
-	
+
 	void cmSettingsOk(OwlDialog* dlg, SettingsData* settings);
 	void showSettingsResult(const SettingsData* settings);
 
@@ -193,7 +195,8 @@ void MyApp::handleEvent(OwlEvent* event)
 				{ "10", "Tess", "Nijmegen", "Nederland", "Tiende rij" }
 				});
 
-			table->setOnActivate([this](int row, int col, const std::string& cell) {
+			table->setOnActivate([this](int row, int col, const std::string& cell)
+			{
 				messageBox(
 					"Cel gekozen",
 					"Rij " + std::to_string(row) + ", kolom " + std::to_string(col) + ": " + cell
@@ -208,6 +211,49 @@ void MyApp::handleEvent(OwlEvent* event)
 			if (result == cmOK)
 			{
 				messageBox("Gekozen rij", "Index: " + std::to_string(selectedRow));
+			}
+			event->clear();
+			break;
+		}
+
+		case cmComboDemo:
+		{
+			const std::vector<std::string> cities = {
+				"Amsterdam",
+				"Rotterdam",
+				"Utrecht",
+				"Den Haag",
+				"Eindhoven",
+				"Groningen"
+			};
+			int selectedCity = 1; // Rotterdam
+
+			OwlDialog* dlg = new OwlDialog(12, 44, "ComboBox demo");
+			OwlComboBox* cityCombo = new OwlComboBox(12, 2, 6, 26);
+			cityCombo->setItems(cities);
+			cityCombo->setSelectedIndex(selectedCity);
+
+			cityCombo->setOnChange([this](int index, const std::string& text)
+			{
+				messageBox(
+					"Stad gewijzigd",
+					"Index " + std::to_string(index) + ": " + text
+				);
+			});
+
+			dlg->insert(new OwlLabel(2, 2, "~P~laats:", cityCombo));
+			dlg->insert(cityCombo);
+			dlg->insert(new OwlButton(8, 9, 11, "~O~K", cmOK, true));
+			dlg->insert(new OwlButton(23, 9, 12, "~C~ancel", cmCancel));
+
+			int result = execDialog(dlg, &selectedCity);
+			if (result == cmOK && selectedCity >= 0 &&
+				selectedCity < static_cast<int>(cities.size()))
+			{
+				messageBox(
+					"Gekozen stad",
+					"Index " + std::to_string(selectedCity) + ": " + cities[selectedCity]
+				);
 			}
 			event->clear();
 			break;
@@ -272,7 +318,8 @@ int MyApp::openFile(const std::string& defaultFilter)
 		"Groningen"
 		});
 
-	cityList->setOnActivate([fileInput](int index, const std::string& text) {
+	cityList->setOnActivate([fileInput](int index, const std::string& text)
+	{
 		(void)index;
 		fileInput->setRecord(&text);
 	});
@@ -315,7 +362,7 @@ void MyApp::handleOpenFile()
 		OwlBTree::KeyType::STR
 	);
 
-	if (!bt.isOpen() || bt.getStatus() != "00")
+	if (!bt.isOpen() || bt.getStatus() != btSuccess)
 	{
 		messageBox("BTree fout", "Openen mislukt, status: " + bt.getStatus(), msgError);
 		return;
@@ -328,7 +375,7 @@ void MyApp::handleOpenFile()
 	{
 		std::memset(&rec, 0, sizeof(rec));
 		bt.readNext(reinterpret_cast<char*>(&rec));
-		if (bt.getStatus() != "00")
+		if (bt.getStatus() != btSuccess)
 		{
 			break;
 		}
@@ -364,14 +411,12 @@ void MyApp::handleOpenFile()
 	int selectedRow = 0;
 	OwlDialog* dlg = new OwlDialog(14, 56, "BTree records");
 	OwlTable* table = new OwlTable(2, 2, 50, 8);
-
 	table->setColumns({
-		{ "ID", 8 },
-		{ "Naam", 20 },
-		{ "Stad", 20 }
+	{ "ID", 8 },
+	{ "Naam", 20 },
+	{ "Stad", 20 }
 		});
 	table->setRows(tableRows);
-
 	table->setOnActivate([this](int row, int col, const std::string& cell)
 	{
 		messageBox(
@@ -379,14 +424,11 @@ void MyApp::handleOpenFile()
 			"Rij " + std::to_string(row) + ", kolom " + std::to_string(col) + ": " + cell
 		);
 	});
-
 	dlg->insert(table);
 	dlg->insert(new OwlButton(14, 11, 11, "~O~K", cmOK, true));
 	dlg->insert(new OwlButton(29, 11, 12, "~C~ancel", cmCancel));
-
 	execDialog(dlg, &selectedRow);
 }
-
 void MyApp::newFile(std::string msg)
 {
 	messageBox("Nieuw", msg);
@@ -404,11 +446,11 @@ OwlStatusLine* MyApp::initStatusLine()
 {
 	OwlDesktop* dt = getDesktop();
 	return new OwlStatusLine(dt->desktopHeight() - 1, dt->desktopWidth(), {
-		OwlStatusItem("~F1~ Help", kbF1, cmAbout),
-		OwlStatusItem("~F3~ Open", kbF3, this, &MyApp::handleOpenFile),
-		OwlStatusItem("~F6~ Next", KEY_F(6), getDesktop(), &OwlDesktop::selectNext),
-		OwlStatusItem("~F10~ Menu", kbF10, 0),
-		OwlStatusItem("~Alt+X~ Exit", 'x', cmExit)
+	OwlStatusItem("~F1~ Help", kbF1, cmAbout),
+	OwlStatusItem("~F3~ Open", kbF3, this, &MyApp::handleOpenFile),
+	OwlStatusItem("~F6~ Next", KEY_F(6), getDesktop(), &OwlDesktop::selectNext),
+	OwlStatusItem("~F10~ Menu", kbF10, 0),
+	OwlStatusItem("~Alt+X~ Exit", 'x', cmExit)
 		});
 }
 
@@ -421,18 +463,16 @@ OwlMenubar* MyApp::initMenubar()
 		*new OwlMenuItem("~C~hange dir...", cmChangeDir) +
 		newLine() +
 		*new OwlMenuItem("E~x~it", cmExit);
-
 	OwlSubMenu& sub2 =
 		*new OwlSubMenu("~E~dit", cmEdit) +
 		*new OwlMenuItem("~C~opy...", cmCopy) +
 		*new OwlMenuItem("~D~elete...", cmDelete) +
 		newLine() +
-		*new OwlMenuItem("~T~abel...", cmTableDemo);
-
+		*new OwlMenuItem("~T~abel...", cmTableDemo) +
+		*new OwlMenuItem("C~o~mboBox...", cmComboDemo);
 	OwlSubMenu& sub3 =
 		*new OwlSubMenu("~H~elp", cmHelp) +
 		*new OwlMenuItem("~A~bout...", cmAbout);
-
 	OwlMenubar* menuBar = new OwlMenubar(sub1 + sub2 + sub3);
 	return menuBar;
 }
@@ -440,7 +480,6 @@ OwlMenubar* MyApp::initMenubar()
 void MyApp::init()
 {
 	OwlDesktop* deskTop = OwlApplication::getInstance()->getDesktop();
-
 	OwlFrameWindow* mainWindow = new OwlFrameWindow(25, 3, 10, 40, "Main");
 	mainWindow->insert(new OwlLabel(2, 2, "~N~aam:", nameInput));
 	mainWindow->insert(nameInput);
@@ -448,27 +487,22 @@ void MyApp::init()
 	mainWindow->insert(cityInput);
 	mainWindow->insert(new OwlButton(12, 6, 12, "~T~oon", this, &MyApp::showGreeting));
 	deskTop->insert(mainWindow);
-
 	OwlFrameWindow* editorWin = new OwlFrameWindow(2, 2, 10, 40, "Editor");
 	OwlEditor* editor = new OwlEditor(3, 3, 8, 38);
 	editor->loadFromFile("README.md");
 	editorWin->insert(editor);
 	deskTop->insert(editorWin);
-
 	deskTop->setFocus(mainWindow);
 }
 
 int main()
 {
 	OwlConfig cfg("owl.properties");
-
 	OwlEnvironment env;
 	env.logfile = cfg.getProperty("logfile");
 	env.loglevel = OwlDebug;
-
 	MyApp app(&env);
 	app.init();
 	app.run();
-
 	return 0;
 }

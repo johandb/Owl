@@ -110,6 +110,11 @@
 #define INCLUDE_OWLINPUTLINE_H
 #endif
 
+#ifdef Uses_OwlComboBox
+#define Uses_OwlWindow
+#define INCLUDE_OWLCOMBOBOX_H
+#endif
+
 #ifdef Uses_OwlMenubar
 #define Uses_OwlWindow
 #define INCLUDE_OWLMENUBAR_H
@@ -245,6 +250,10 @@
 
 #if defined(INCLUDE_OWLRADIOBUTTONGROUP_H)
 #include <OwlRadioButtonGroup.h>
+#endif
+
+#if defined(INCLUDE_OWLCOMBOBOX_H)
+#include <OwlComboBox.h>
 #endif
 
 #if defined(INCLUDE_OWLINPUTLINE_H)

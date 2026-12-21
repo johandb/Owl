@@ -170,7 +170,7 @@ void OwlBTree::open(const std::string& filename, const std::string& mode, uint32
 		fp_ = openBinaryFile(filename.c_str(), "w+b");
 		if (!fp_)
 		{
-			setStatus("30");
+			setStatus(btIOError);
 			return;
 		}
 		allocPage();
@@ -197,14 +197,14 @@ void OwlBTree::open(const std::string& filename, const std::string& mode, uint32
 			std::cerr << "Fout: Bestand '" << filename << "' heeft een andere recordindeling.\n";
 			std::fclose(fp_);
 			fp_ = nullptr;
-			setStatus("39");
+			setStatus(btFileOpenError);
 			return;
 		}
 	}
 
 	cur_leaf_offset_ = hdr_.first_leaf_offset;
 	cur_key_index_ = 0;
-	setStatus("00");
+	setStatus(btSuccess);
 }
 
 void OwlBTree::addAltKey(uint32_t key_off, uint32_t key_len, KeyType key_type, bool allow_duplicates)
@@ -225,7 +225,7 @@ void OwlBTree::addAltKey(uint32_t key_off, uint32_t key_len, KeyType key_type, b
 	uint32_t idx_rlen = hdr_.key_len;
 
 	ak.idx_bt->open(idx_filename, open_mode_, 0, idx_klen, idx_klen + idx_rlen, KeyType::STR);
-	if (ak.idx_bt->getStatus() != "00")
+	if (ak.idx_bt->getStatus() != btSuccess)
 	{
 		setStatus(ak.idx_bt->getStatus());
 		return;
@@ -443,7 +443,7 @@ void OwlBTree::writeSingleBt(const char* record)
 		hdr_.root_offset = new_root_off;
 		saveHeader();
 	}
-	setStatus(duplicate ? "22" : "00");
+	setStatus(duplicate ? btDuplicateKey : btSuccess);
 }
 
 void OwlBTree::deleteSingleBt(const char* record)
@@ -474,12 +474,12 @@ void OwlBTree::deleteSingleBt(const char* record)
 					nodeSetNumKeys(page, n - 1);
 					writePage(curr, page);
 					if (cur_leaf_offset_ == curr && cur_key_index_ > i) cur_key_index_--;
-					setStatus("00");
+					setStatus(btSuccess);
 					return;
 				}
 				if (cmp < 0) break;
 			}
-			setStatus("23");
+			setStatus(btRecordNotFound);
 			return;
 		} else
 		{
@@ -488,7 +488,7 @@ void OwlBTree::deleteSingleBt(const char* record)
 			curr = internalGetChild(page, pos, klen);
 		}
 	}
-	setStatus("23");
+	setStatus(btRecordNotFound);
 }
 
 void OwlBTree::write(const char* record)
@@ -500,15 +500,15 @@ void OwlBTree::write(const char* record)
 			std::vector<char> chk_buf(ak.idx_bt->hdr_.rec_len, 0);
 			std::memcpy(chk_buf.data(), record + ak.key_offset, ak.key_len);
 			ak.idx_bt->readRandom(chk_buf.data());
-			if (ak.idx_bt->getStatus() == "00")
+			if (ak.idx_bt->getStatus() == btSuccess)
 			{
-				setStatus("22");
+				setStatus(btDuplicateKey);
 				return;
 			}
 		}
 	}
 	writeSingleBt(record);
-	if (file_status_ != "00") return;
+	if (file_status_ != btSuccess) return;
 	for (auto& ak : alt_keys_)
 	{
 		if (ak.idx_bt)
@@ -541,12 +541,12 @@ void OwlBTree::readRandom(char* record)
 				if (cmp == 0)
 				{
 					std::memcpy(record, entry + klen, rlen);
-					setStatus("00");
+					setStatus(btSuccess);
 					return;
 				}
 				if (cmp < 0) break;
 			}
-			setStatus("23");
+			setStatus(btRecordNotFound);
 			return;
 		} else
 		{
@@ -555,18 +555,18 @@ void OwlBTree::readRandom(char* record)
 			curr = internalGetChild(page, pos, klen);
 		}
 	}
-	setStatus("23");
+	setStatus(btRecordNotFound);
 }
 
 void OwlBTree::readRandomAlt(char* record, int alt_idx)
 {
 	if (alt_idx < 0 || static_cast<size_t>(alt_idx) >= alt_keys_.size() || !alt_keys_[alt_idx].idx_bt)
 	{
-		setStatus("23");
+		setStatus(btRecordNotFound);
 		return;
 	}
 	startAlt(record, StartOp::EQ, alt_idx);
-	if (file_status_ == "00")
+	if (file_status_ == btSuccess)
 	{
 		readNext(record);
 	}
@@ -579,7 +579,7 @@ void OwlBTree::readNext(char* record)
 		auto& ak = alt_keys_[active_key_idx_];
 		std::vector<char> idx_buf(ak.idx_bt->hdr_.rec_len);
 		ak.idx_bt->readNext(idx_buf.data());
-		if (ak.idx_bt->getStatus() == "00")
+		if (ak.idx_bt->getStatus() == btSuccess)
 		{
 			int saved_idx = active_key_idx_;
 			std::memcpy(record + hdr_.key_offset, idx_buf.data() + ak.idx_bt->hdr_.key_len, hdr_.key_len);
@@ -595,11 +595,11 @@ void OwlBTree::readNext(char* record)
 	if (stepForward(record))
 	{
 		last_dir_ = 1;
-		setStatus("00");
+		setStatus(btSuccess);
 	} else
 	{
 		last_dir_ = 0;
-		setStatus("10");
+		setStatus(btEOF);
 	}
 }
 
@@ -610,7 +610,7 @@ void OwlBTree::readPrevious(char* record)
 		auto& ak = alt_keys_[active_key_idx_];
 		std::vector<char> idx_buf(ak.idx_bt->hdr_.rec_len);
 		ak.idx_bt->readPrevious(idx_buf.data());
-		if (ak.idx_bt->getStatus() == "00")
+		if (ak.idx_bt->getStatus() == btSuccess)
 		{
 			int saved_idx = active_key_idx_;
 			std::memcpy(record + hdr_.key_offset, idx_buf.data() + ak.idx_bt->hdr_.key_len, hdr_.key_len);
@@ -626,11 +626,11 @@ void OwlBTree::readPrevious(char* record)
 	if (stepBackward(record))
 	{
 		last_dir_ = -1;
-		setStatus("00");
+		setStatus(btSuccess);
 	} else
 	{
 		last_dir_ = 0;
-		setStatus("10");
+		setStatus(btEOF);
 	}
 }
 
@@ -658,7 +658,7 @@ void OwlBTree::start(const char* record, StartOp op)
 					{
 						cur_leaf_offset_ = curr;
 						cur_key_index_ = static_cast<uint16_t>(i + 1);
-						setStatus("00");
+						setStatus(btSuccess);
 						return;
 					}
 				}
@@ -672,12 +672,12 @@ void OwlBTree::start(const char* record, StartOp op)
 					{
 						cur_leaf_offset_ = prv;
 						cur_key_index_ = pn;
-						setStatus("00");
+						setStatus(btSuccess);
 						return;
 					}
 					prv = nodePrevLeaf(prev_p);
 				}
-				setStatus("23");
+				setStatus(btRecordNotFound);
 				return;
 			}
 			for (uint16_t i = 0; i < n; i++)
@@ -688,7 +688,7 @@ void OwlBTree::start(const char* record, StartOp op)
 				{
 					cur_leaf_offset_ = curr;
 					cur_key_index_ = i;
-					setStatus("00");
+					setStatus(btSuccess);
 					return;
 				}
 			}
@@ -703,13 +703,13 @@ void OwlBTree::start(const char* record, StartOp op)
 					{
 						cur_leaf_offset_ = nxt;
 						cur_key_index_ = 0;
-						setStatus("00");
+						setStatus(btSuccess);
 						return;
 					}
 					nxt = nodeNextLeaf(next_p);
 				}
 			}
-			setStatus("23");
+			setStatus(btRecordNotFound);
 			return;
 		} else
 		{
@@ -724,14 +724,14 @@ void OwlBTree::start(const char* record, StartOp op)
 			curr = internalGetChild(page, pos, klen);
 		}
 	}
-	setStatus("23");
+	setStatus(btRecordNotFound);
 }
 
 void OwlBTree::startAlt(const char* record, StartOp op, int alt_idx)
 {
 	if (alt_idx < 0 || static_cast<size_t>(alt_idx) >= alt_keys_.size() || !alt_keys_[alt_idx].idx_bt)
 	{
-		setStatus("23");
+		setStatus(btRecordNotFound);
 		return;
 	}
 	auto& ak = alt_keys_[alt_idx];
@@ -762,7 +762,7 @@ void OwlBTree::startAlt(const char* record, StartOp op, int alt_idx)
 		uint8_t* entry = leafEntryPtr(page, ak.idx_bt->cur_key_index_, ak.idx_bt->hdr_.key_len, ak.idx_bt->hdr_.rec_len);
 		if (std::memcmp(entry, record + ak.key_offset, klen) != 0)
 		{
-			setStatus("23");
+			setStatus(btRecordNotFound);
 			return;
 		}
 	}
@@ -776,7 +776,7 @@ void OwlBTree::rewrite(const char* record)
 	std::memcpy(old_rec.data(), record, hdr_.rec_len);
 	int saved_active = active_key_idx_;
 	readRandom(old_rec.data());
-	if (file_status_ != "00")
+	if (file_status_ != btSuccess)
 	{
 		active_key_idx_ = saved_active;
 		return;
@@ -817,7 +817,7 @@ void OwlBTree::rewrite(const char* record)
 	if (!updated)
 	{
 		active_key_idx_ = saved_active;
-		setStatus("23");
+		setStatus(btRecordNotFound);
 		return;
 	}
 	for (auto& ak : alt_keys_)
@@ -836,7 +836,7 @@ void OwlBTree::rewrite(const char* record)
 		}
 	}
 	active_key_idx_ = saved_active;
-	setStatus("00");
+	setStatus(btSuccess);
 }
 
 void OwlBTree::remove(const char* record)
@@ -845,7 +845,7 @@ void OwlBTree::remove(const char* record)
 	std::memcpy(old_rec.data(), record, hdr_.rec_len);
 	int saved_active = active_key_idx_;
 	readRandom(old_rec.data());
-	if (file_status_ != "00")
+	if (file_status_ != btSuccess)
 	{
 		active_key_idx_ = saved_active;
 		return;
@@ -871,5 +871,5 @@ void OwlBTree::close()
 		std::fclose(fp_);
 		fp_ = nullptr;
 	}
-	setStatus("00");
+	setStatus(btSuccess);
 }
