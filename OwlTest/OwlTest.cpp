@@ -31,9 +31,16 @@
 
 #include <cstddef>
 #include <cstring>
+#include <cstdlib>
 
 #include <Owl.h>
 #include <OwlBtree.h>
+
+#ifdef _WIN32
+#   include <curses.h>
+#else
+#   include <ncurses.h>
+#endif
 
 using namespace owl;
 
@@ -51,6 +58,7 @@ const int cmDelete = 7;
 const int cmAbout = 9;
 const int cmTableDemo = 10;
 const int cmComboDemo = 11;
+const int cmDosShell = 12;
 
 const int cmBrowse = 30;
 
@@ -85,6 +93,7 @@ std::string fieldToString(const char(&field)[N])
 	return std::string(field, ::strnlen(field, N));
 }
 
+
 class MyApp : public OwlApplication
 {
 public:
@@ -101,6 +110,8 @@ public:
 	void newFile(std::string msg);
 	void showGreeting();
 	void cmOk(OwlDialog* dlg);
+
+	int openShell();
 
 	void cmSettingsOk(OwlDialog* dlg, SettingsData* settings);
 	void showSettingsResult(const SettingsData* settings);
@@ -259,6 +270,11 @@ void MyApp::handleEvent(OwlEvent* event)
 			break;
 		}
 
+		case cmDosShell:
+			openShell();
+			event->clear();
+			break;
+
 		case cmAbout: // Commando 9 ("~A~bout...")
 			messageBox("About Owl", "Owl TUI Framework v1.0");
 			OWL_DEBUG("Menu actie: About gekozen");
@@ -266,6 +282,62 @@ void MyApp::handleEvent(OwlEvent* event)
 			break;
 		}
 	}
+}
+
+int MyApp::openShell()
+{
+		// 1. Huidige curses-terminalstatus opslaan en tijdelijk verlaten
+		def_prog_mode();
+		endwin();
+
+		// 2. OS-specifieke shell bepalen en starten
+#ifdef _WIN32
+		std::string shellCmd = "cmd.exe";
+		char* comspec = nullptr;
+		size_t len = 0;
+		if (_dupenv_s(&comspec, &len, "COMSPEC") == 0 && comspec != nullptr)
+		{
+			if (comspec[0] != '\0')
+			{
+				shellCmd = comspec;
+			}
+			std::free(comspec);
+		}
+#else
+		const char* shellEnv = std::getenv("SHELL");
+		std::string shellCmd = (shellEnv != nullptr && shellEnv[0] != '\0')
+			? shellEnv
+			: "/bin/sh";
+#endif
+		int exitCode = std::system(shellCmd.c_str());
+
+		// 3. Curses-terminalmodus herstellen (inclusief muisinvoer)
+		reset_prog_mode();
+		keypad(stdscr, TRUE);
+		noecho();
+		curs_set(0);
+
+#ifdef NCURSES_MOUSE_VERSION
+		mousemask(ALL_MOUSE_EVENTS | REPORT_MOUSE_POSITION, nullptr);
+#endif
+
+		// Forceer volledige heropbouw van het fysieke scherm (wis shell-resten)
+		clearok(curscr, TRUE);
+		redrawwin(stdscr);
+		werase(stdscr);
+		refresh();
+
+		// 4. Volledige Owl-desktop opnieuw tekenen
+		if (OwlApplication* app = OwlApplication::getInstance())
+		{
+			if (OwlDesktop* dt = app->getDesktop())
+			{
+				dt->show();
+			}
+		}
+		doupdate();
+
+		return exitCode;
 }
 
 void MyApp::showSettingsResult(const SettingsData* settings)
@@ -461,6 +533,8 @@ OwlMenubar* MyApp::initMenubar()
 		*new OwlMenuItem("~N~ew", this, &MyApp::newFile, std::string("Nieuw bestand aangemaakt")) +
 		*new OwlMenuItem("~O~pen...", this, &MyApp::handleOpenFile) +
 		*new OwlMenuItem("~C~hange dir...", cmChangeDir) +
+		newLine() +
+		*new OwlMenuItem("DOS ~s~hell", cmDosShell) +
 		newLine() +
 		*new OwlMenuItem("E~x~it", cmExit);
 	OwlSubMenu& sub2 =
