@@ -417,7 +417,7 @@ void OwlComboBox::paint()
     int innerWidth = std::max(0, w - 2);
 
     // 1. Bovenste regel: geselecteerde waarde + uitklap-indicator
-    std::string field = fitText(text(), innerWidth) + (open_ ? " ^" : " v");
+    std::string field = fitText(text(), innerWidth) + (open_ ? " -" : " +");
     b.moveChar(kbSpace, 0, w, isActive ? highlightAttr : bgAttr);
     b.moveStr(field, 0, isActive ? highlightAttr : bgAttr);
     b.writeLine(y, x, w, 1);
