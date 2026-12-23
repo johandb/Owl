@@ -10,9 +10,17 @@
 
 //--------------------------------------------------------------------
 #define Uses_OwlDisplay
+#define Uses_OwlEvent
+
+#ifdef _WIN32
+#define NOMINMAX
+#include <windows.h>
+#undef MOUSE_MOVED
+#endif
 
 #include <Owl.h>
 #include <clocale>
+
 
 using namespace owl;
 
@@ -58,8 +66,22 @@ void OwlDisplay::init()
         raw();
         noecho();
 
-        mousemask(BUTTON1_PRESSED | BUTTON1_CLICKED, nullptr);
-        mouseinterval(0); 
+        mousemask(ALL_MOUSE_EVENTS | REPORT_MOUSE_POSITION, nullptr);
+        mouseinterval(0);
+#ifdef PDCURSES
+        mouse_on(REPORT_MOUSE_POSITION);
+#endif
+
+#ifdef _WIN32
+        HANDLE hIn = GetStdHandle(STD_INPUT_HANDLE);
+        DWORD mode = 0;
+        if (GetConsoleMode(hIn, &mode))
+        {
+            mode &= ~ENABLE_QUICK_EDIT_MODE;
+            mode |= (ENABLE_EXTENDED_FLAGS | ENABLE_MOUSE_INPUT);
+            SetConsoleMode(hIn, mode);
+        }
+#endif
 
         nodelay(stdscr, FALSE);
         start_color();
@@ -153,9 +175,82 @@ bool OwlDisplay::getMouseClick(int& x, int& y)
 }
 
 //--------------------------------------------------------------------
+bool OwlDisplay::getMouseEvent(int& x, int& y, int& action)
+{
+    MEVENT ev;
+#ifdef PDC_WIDE
+    if (nc_getmouse(&ev) != OK)
+    {
+        return false;
+    }
+#else
+    if (getmouse(&ev) != OK)
+    {
+        return false;
+    }
+#endif
+    x = ev.x;
+    y = ev.y;
+
+    OWL_DEBUG("MOUSE: x=" << x << " y=" << y << " bstate=0x" << std::hex << ev.bstate << std::dec);
+
+    if (ev.bstate & BUTTON1_PRESSED)
+    {
+        action = mouseDown;
+        return true;
+    }
+    if (ev.bstate & BUTTON1_RELEASED)
+    {
+        action = mouseUp;
+        return true;
+    }
+    if (ev.bstate & (BUTTON1_MOVED | REPORT_MOUSE_POSITION))
+    {
+        action = mouseMove;
+        return true;
+    }
+    return false;
+}
+
+//--------------------------------------------------------------------
 void OwlDisplay::moveTo(int y, int x)
 {
     move(y, x);
+}
+
+//--------------------------------------------------------------------
+bool OwlDisplay::pollMouseDrag(int& x, int& y, bool& buttonDown)
+{
+#ifdef _WIN32
+    HANDLE hIn = GetStdHandle(STD_INPUT_HANDLE);
+    DWORD numEvents = 0;
+
+    if (!GetNumberOfConsoleInputEvents(hIn, &numEvents) || numEvents == 0)
+    {
+        // Geen nieuw event in de wachtrij: controleer alleen of knop nog ingedrukt is
+        buttonDown = (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0;
+        return !buttonDown; // Geef alleen true terug als knop is losgelaten (mouseUp)
+    }
+
+    INPUT_RECORD record;
+    DWORD read = 0;
+    if (PeekConsoleInput(hIn, &record, 1, &read) && read > 0)
+    {
+        if (record.EventType == MOUSE_EVENT)
+        {
+            // Haal dit muis-event uit de Win32 buffer zodat PDCurses hem niet dubbel ziet
+            ReadConsoleInput(hIn, &record, 1, &read);
+
+            x = record.Event.MouseEvent.dwMousePosition.X;
+            y = record.Event.MouseEvent.dwMousePosition.Y;
+            buttonDown = (record.Event.MouseEvent.dwButtonState & FROM_LEFT_1ST_BUTTON_PRESSED) != 0;
+            return true;
+        }
+    }
+    return false;
+#else
+    return false;
+#endif
 }
 
 //--------------------------------------------------------------------

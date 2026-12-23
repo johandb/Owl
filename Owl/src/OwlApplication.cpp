@@ -162,22 +162,44 @@ void OwlApplication::getEvent(OwlEvent* event)
     }
 
     OwlDisplay d;
+
+    // In OwlApplication::getEvent(OwlEvent* event), vlak voor: int ch = d.getKey();
+    if (deskTop != nullptr && deskTop->isDragging())
+    {
+        while (deskTop != nullptr && deskTop->isDragging())
+        {
+            int mx = 0, my = 0;
+            bool buttonDown = false;
+            if (d.pollMouseDrag(mx, my, buttonDown))
+            {
+                event->eventType = mouseEvent;
+                event->mouseX = mx;
+                event->mouseY = my;
+                event->mouseAction = buttonDown ? mouseMove : mouseUp;
+                return;
+            }
+            napms(10); // Wacht 10 ms en kijk opnieuw, zonder ooit het blokkerende d.getKey() in te gaan!
+        }
+    }
+
     int ch = d.getKey();
 
     if (ch == ERR)
     {
         return;
     }
-    
+
     if (ch == KEY_MOUSE)
     {
         int mx = 0;
         int my = 0;
-        if (d.getMouseClick(mx, my))
+        int action = mouseNone;
+        if (d.getMouseEvent(mx, my, action))
         {
             event->eventType = mouseEvent;
             event->mouseX = mx;
             event->mouseY = my;
+            event->mouseAction = action;
         }
         return;
     }

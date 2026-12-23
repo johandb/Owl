@@ -262,6 +262,51 @@ void OwlDesktop::handleEvent(OwlEvent* event)
     // 0b
     if (event->eventType == mouseEvent)
     {
+        // 1. Actieve sleep-operatie heeft altijd voorrang
+        if (draggingWindow != nullptr)
+        {
+            // Controleer of het venster nog op de desktop staat
+            auto it = std::find(desktop->childList.begin(), desktop->childList.end(), draggingWindow);
+            if (it == desktop->childList.end())
+            {
+                draggingWindow = nullptr;
+                event->clear();
+                return;
+            }
+            if (event->mouseAction == mouseMove)
+            {
+                int minY = (menuBar != nullptr) ? 1 : 0;
+                int maxY = (statusLine != nullptr) ? (lines - 2) : (lines - 1);
+                int newX = std::max(0, std::min(cols - 1, event->mouseX - dragOffsetX));
+                int newY = std::max(minY, std::min(maxY, event->mouseY - dragOffsetY));
+
+                draggingWindow->moveTo(newX, newY);
+                event->clear();
+                show(); // Direct scherm verversen tijdens het slepen
+                return;
+            }
+            if (event->mouseAction == mouseUp)
+            {
+                int minY = (menuBar != nullptr) ? 1 : 0;
+                int maxY = (statusLine != nullptr) ? (lines - 2) : (lines - 1);
+                int newX = std::max(0, std::min(cols - 1, event->mouseX - dragOffsetX));
+                int newY = std::max(minY, std::min(maxY, event->mouseY - dragOffsetY));
+
+                draggingWindow->setState(sfDragging, false);
+                draggingWindow = nullptr;
+                event->clear();
+                return;
+            }
+            event->clear();
+            return;
+        }
+        // 2. Niet aan het slepen? Negeer losse muisbewegingen en mouseUp
+        if (event->mouseAction != mouseDown)
+        {
+            event->clear();
+            return;
+        }
+
         if (menuBar && event->mouseY == 0)
         {
             menuBar->handleEvent(event);
@@ -294,7 +339,18 @@ void OwlDesktop::handleEvent(OwlEvent* event)
             OwlWindow* hit = desktop->handleMouseClick(event->mouseX, event->mouseY);
             if (hit != nullptr)
             {
+                int clickX = event->mouseX;
+                int clickY = event->mouseY;
+
                 hit->handleEvent(event);
+                // Als hit zichzelf in drag-modus heeft gezet (op de titelbalk geklikt)
+                if (hit->getState(sfDragging))
+                {
+                    draggingWindow = hit;
+                    OwlDimension dim = hit->getDimensions();
+                    dragOffsetX = clickX - dim.getX();
+                    dragOffsetY = clickY - dim.getY();
+                }
                 if (event->eventType == mouseEvent)
                 {
                     event->clear();

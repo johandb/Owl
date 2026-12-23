@@ -40,6 +40,7 @@ public:
 
     void handleEvent(OwlEvent* event);
     int execView(OwlWindow* view, bool autoDelete = true);
+    bool isDragging() const { return draggingWindow != nullptr; }
 
     void setStatusLine(OwlStatusLine* sl);
 
@@ -47,11 +48,14 @@ public:
     const OwlColorPalette& getDefaultPalette() const;
 
 private:
+    OwlWindow* draggingWindow = nullptr;
     void initialize();
 
-private:
     int lines;
     int cols;
+
+    int dragOffsetX = 0;
+    int dragOffsetY = 0;
 
     OwlWindow* desktop;
     OwlMenubar* menuBar;

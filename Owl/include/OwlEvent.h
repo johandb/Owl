@@ -17,6 +17,7 @@ namespace owl
     class OwlWindow;
 
     enum EventType { noEvent, keyEvent, commandEvent, mouseEvent };
+    enum MouseAction { mouseNone, mouseDown, mouseMove, mouseUp };
 
     struct OwlEvent
     {
@@ -25,6 +26,7 @@ namespace owl
         int command = 0;
         int mouseX = 0;
         int mouseY = 0;
+        int mouseAction = mouseNone;
         OwlWindow* target = nullptr;
 
         void clear()

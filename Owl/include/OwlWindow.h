@@ -79,6 +79,7 @@ public:
     virtual void close();
 
     void setFocus(OwlWindow* win);
+    void moveTo(int newX, int newY);
 
 	std::string toString() const;
 

@@ -133,6 +133,13 @@ void OwlWindow::restoreWindow()
 }
 
 //--------------------------------------------------------------------
+void OwlWindow::moveTo(int newX, int newY)
+{
+	winattr.dimension.setX(newX);
+	winattr.dimension.setY(newY);
+}
+
+//--------------------------------------------------------------------
 void OwlWindow::setFocus(OwlWindow* win)
 {
 	if (win == nullptr || !win->getState(sfSelectable))

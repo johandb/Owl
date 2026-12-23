@@ -95,6 +95,8 @@ public:
     void putChar(int y, int x, attr_t ch);
 
     bool getMouseClick(int& x, int& y);
+    bool getMouseEvent(int& x, int& y, int& action);
+    bool pollMouseDrag(int& x, int& y, bool& buttonDown);
 
 private:
     OwlCell data[maxDataBuffer];

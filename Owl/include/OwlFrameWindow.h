@@ -24,6 +24,11 @@ public :
 
 	virtual void paint();
 	virtual void handleEvent(OwlEvent* event);
+
+private:
+	bool dragging = false;
+	int dragOffsetX = 0;
+	int dragOffsetY = 0;
 };
 
 }

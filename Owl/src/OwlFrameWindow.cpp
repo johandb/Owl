@@ -41,6 +41,12 @@ void OwlFrameWindow::paint()
     {
         frameAttr = mapColor(palActiveBorder, frameAttr);
     }
+    // In OwlFrameWindow::paint(), direct na: if (isActive) { ... }
+    if (getState(sfDragging))
+    {
+        frameAttr = COLOR_PAIR(1) | A_BOLD; // Groene rand tijdens slepen
+    }
+
     attr_t titleAttr = isActive ? frameAttr : mapColor(palTitle, frameAttr);
 
     attr_t ul = isActive ? owlDoubleUL : owlSingleUL;
@@ -118,8 +124,8 @@ void OwlFrameWindow::handleEvent(OwlEvent* event)
         return;
     }
 
-    // 2. Muisklik op sluitknop linksboven in de titelbalk: [X] op relatieve x = 2..4, y = 0
-    if (event->eventType == mouseEvent && getDimensions().getWidth() >= 8)
+    // 2. Move
+    if (event->eventType == mouseEvent)
     {
         OwlDimension dim = getDimensions();
         int screenX = dim.getX();
@@ -130,12 +136,24 @@ void OwlFrameWindow::handleEvent(OwlEvent* event)
             screenY += p->getDimensions().getY();
         }
 
-        if (event->mouseY == screenY &&
-            event->mouseX >= screenX + 2 &&
-            event->mouseX <= screenX + 4)
+        // 1. Klik op sluitknop [■]
+        if (event->mouseAction == mouseDown && dim.getWidth() >= 8 &&
+            event->mouseY == screenY &&
+            event->mouseX >= screenX + 2 && event->mouseX <= screenX + 4)
         {
             event->clear();
             close();
+            return;
+        }
+
+        // 2. Start slepen bij klik ergens anders op de titelbalk (y == screenY)
+        if (event->mouseAction == mouseDown && event->mouseY == screenY)
+        {
+            dragging = true;
+            dragOffsetX = event->mouseX - dim.getX();
+            dragOffsetY = event->mouseY - dim.getY();
+            setState(sfDragging, true);
+            event->clear();
             return;
         }
     }
