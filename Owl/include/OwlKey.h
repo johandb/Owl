@@ -55,7 +55,7 @@
 const int kbAltBase = 0x1000;
 const int cmOK      = 10;
 const int cmCancel  = 11;
-
+const int cmClose   = 100; 
 
 inline int kbAlt(char ch)
 {

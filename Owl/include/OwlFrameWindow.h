@@ -23,6 +23,7 @@ public :
 	OwlFrameWindow(int x, int y, int h, int w, std::string title = "");
 
 	virtual void paint();
+	virtual void handleEvent(OwlEvent* event);
 };
 
 }

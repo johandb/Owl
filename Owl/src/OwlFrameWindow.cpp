@@ -12,6 +12,8 @@
 #define Uses_OwlFrameWindow
 #define Uses_OwlWindow
 #define Uses_OwlColorPalette
+#define Uses_OwlEvent
+#define Uses_OwlKey
 
 #include <Owl.h>
 
@@ -58,16 +60,30 @@ void OwlFrameWindow::paint()
     b.moveChar(hl, 1, w - 2, frameAttr);
     b.moveChar(ur, w - 1, 1, frameAttr);
 
-    // Titel gecentreerd in de bovenrand
+    // Sluitknop linksboven op positie 2..4 (alleen als venster breed genoeg is)
+    if (w >= 8)
+    {
+        attr_t closeAttr = mapColor(palHotText, cSelhotWindow);
+        b.moveStr("[", 2, frameAttr);
+        b.moveStr("X", 3, closeAttr);
+        b.moveStr("]", 4, frameAttr);
+    }
+
+    // Titel gecentreerd in de bovenrand (houd rekening met [X] links)
     std::string title = getTitle();
-    if (!title.empty() && w > 4)
+    if (!title.empty() && w > 10)
     {
         std::string displayTitle = " " + title + " ";
-        if (static_cast<int>(displayTitle.length()) > w - 2)
+        int maxTitleWidth = w - 8;
+        if (static_cast<int>(displayTitle.length()) > maxTitleWidth)
         {
-            displayTitle = displayTitle.substr(0, w - 2);
+            displayTitle = displayTitle.substr(0, maxTitleWidth);
         }
         int titleX = (w - static_cast<int>(displayTitle.length())) / 2;
+        if (titleX < 6)
+        {
+            titleX = 6;
+        }
         b.moveStr(displayTitle, titleX, titleAttr);
     }
     b.writeLine(y, x, w, 1);
@@ -88,5 +104,49 @@ void OwlFrameWindow::paint()
     for (WL it = childList.begin(); it != childList.end(); ++it)
     {
         (*it)->paint();
+    }
+}
+
+//-----------------------------------------------------------------------------------
+void OwlFrameWindow::handleEvent(OwlEvent* event)
+{
+    // 1. Eerst normale afhandeling (controls / TAB)
+    OwlWindow::handleEvent(event);
+    if (event->eventType == noEvent)
+    {
+        return;
+    }
+
+    // 2. Muisklik op sluitknop linksboven in de titelbalk: [X] op relatieve x = 2..4, y = 0
+    if (event->eventType == mouseEvent && getDimensions().getWidth() >= 8)
+    {
+        OwlDimension dim = getDimensions();
+        int screenX = dim.getX();
+        int screenY = dim.getY();
+        for (OwlWindow* p = getParent(); p != nullptr; p = p->getParent())
+        {
+            screenX += p->getDimensions().getX();
+            screenY += p->getDimensions().getY();
+        }
+
+        if (event->mouseY == screenY &&
+            event->mouseX >= screenX + 2 &&
+            event->mouseX <= screenX + 4)
+        {
+            event->clear();
+            close();
+            return;
+        }
+    }
+
+    // 3. Toetsenbord sneltoets: Alt+W (via jouw kbAlt('w')) of Ctrl+W (0x17)
+    if (event->eventType == keyEvent)
+    {
+        if (event->key == kbAlt('w') || event->key == 0x17)
+        {
+            event->clear();
+            close();
+            return;
+        }
     }
 }

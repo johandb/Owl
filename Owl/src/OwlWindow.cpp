@@ -59,16 +59,22 @@ OwlWindow::~OwlWindow()
 	{
 		app->removeEventsForTarget(this);
 	}
+
 	// Cleanup child list
-	for (WL w = childList.begin(); w != childList.end(); ++w) {
+	for (WL w = childList.begin(); w != childList.end(); ++w)
+	{
 		OwlWindow* win = (*w);
 		OWL_DEBUG("Cleanup window : " << win->getTitle());
 		win->restoreWindow();
-		if (win->winattr.buf) {
-			OWL_DEBUG("OwlWindow::~OwlWindow() : delete winattr.buf");
-			delete[] win->winattr.buf;
-		}
 		delete win;
+	}
+	childList.clear();
+
+	if (winattr.buf != nullptr)
+	{
+		OWL_DEBUG("OwlWindow::~OwlWindow() : delete winattr.buf");
+		delete[] winattr.buf;
+		winattr.buf = nullptr;
 	}
 }
 
@@ -298,6 +304,30 @@ bool OwlWindow::getState(int aState) const
 void OwlWindow::setModalRunning(bool running)
 {
 	modalRunning = running;
+}
+
+//--------------------------------------------------------------------
+OwlWindow* OwlWindow::getParent() const
+{
+	return parent;
+}
+
+//--------------------------------------------------------------------
+void OwlWindow::close()
+{
+	if (isModalRunning())
+	{
+		endModal(cmClose);
+		return;
+	}
+
+	if (parent != nullptr)
+	{
+		OwlWindow* p = parent;
+		p->remove(this);
+		restoreWindow();
+		delete this;
+	}
 }
 
 //--------------------------------------------------------------------

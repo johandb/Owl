@@ -76,6 +76,7 @@ public:
     int getModalResult() const;
     bool isModalRunning() const;
     void setModalRunning(bool running);
+    virtual void close();
 
     void setFocus(OwlWindow* win);
 
@@ -94,6 +95,7 @@ public:
     attr_t getColor() const;
     attr_t getFrameColor() const;
     void setDimensions(const OwlDimension& dim);
+    OwlWindow* getParent() const;
 
     // Setters
     void setColor(const attr_t color);
