@@ -312,6 +312,8 @@ namespace owl
     constexpr wchar_t owlShadeLight = 0x2591; // ░
     constexpr wchar_t owlShadeMedium = 0x2592; // ▒
     constexpr wchar_t owlShadeDark = 0x2593; // ▓
+
+    constexpr wchar_t owlCloseBox = 0x25A0;
 #else
     const attr_t owlSingleUL = bUL;
     const attr_t owlSingleUR = bUR;
@@ -330,6 +332,8 @@ namespace owl
     const attr_t owlShadeLight = ACS_CKBOARD;
     const attr_t owlShadeMedium = ACS_CKBOARD;
     const attr_t owlShadeDark = ACS_CKBOARD;
+    const attr_t owlCloseBox = ACS_BULLET;
+
 #endif
 }
 

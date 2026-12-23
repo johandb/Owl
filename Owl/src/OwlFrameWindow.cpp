@@ -61,11 +61,12 @@ void OwlFrameWindow::paint()
     b.moveChar(ur, w - 1, 1, frameAttr);
 
     // Sluitknop linksboven op positie 2..4 (alleen als venster breed genoeg is)
+    // Sluitknop linksboven op positie 2..4: [■]
     if (w >= 8)
     {
-        attr_t closeAttr = mapColor(palHotText, cSelhotWindow);
+        attr_t closeAttr = COLOR_PAIR(3) | A_BOLD;
         b.moveStr("[", 2, frameAttr);
-        b.moveStr("X", 3, closeAttr);
+        b.moveChar(owlCloseBox, 3, 1, closeAttr);
         b.moveStr("]", 4, frameAttr);
     }
 
