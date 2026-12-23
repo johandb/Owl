@@ -39,8 +39,10 @@ void OwlConfig::parse(const std::string filename)
 				while(getline(ss, tok, '=')) {
 					values.push_back(tok);
 				}
-				if(values.size() > 0) {
+				if(values.size() == 2) {
 					setProperty(values[0], values[1]);
+				} else if(values.size() == 1) {
+					setProperty(values[0], "");
 				}
 			}
 		}

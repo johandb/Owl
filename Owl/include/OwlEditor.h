@@ -45,7 +45,7 @@ namespace owl
         virtual void paint() override;
         virtual void handleEvent(OwlEvent* event) override;
 
-    private:
+    protected:
         void ensureCursorVisible();
         void insertChar(char ch);
         void insertNewLine();
