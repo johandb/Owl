@@ -30,6 +30,7 @@ const int
 	sfModal = 0x040,
     sfSelectable = 0x080,
     sfTopLevel = 0x100,
+    sfResizing = 0x200,
     sfDefault = 0x400
 	;
 
@@ -80,6 +81,7 @@ public:
 
     void setFocus(OwlWindow* win);
     void moveTo(int newX, int newY);
+    virtual void onResize(int newWidth, int newHeight) {}
 
 	std::string toString() const;
 

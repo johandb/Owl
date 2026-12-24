@@ -41,6 +41,7 @@ public:
     void handleEvent(OwlEvent* event);
     int execView(OwlWindow* view, bool autoDelete = true);
     bool isDragging() const { return draggingWindow != nullptr; }
+    bool isResizing() const { return resizingWindow != nullptr; }
 
     void setStatusLine(OwlStatusLine* sl);
 
@@ -56,6 +57,7 @@ private:
 
     int dragOffsetX = 0;
     int dragOffsetY = 0;
+    OwlWindow* resizingWindow = nullptr;
 
     OwlWindow* desktop;
     OwlMenubar* menuBar;

@@ -12,6 +12,7 @@
 #define Uses_OwlDesktop
 #define Uses_OwlApplication
 #define Uses_OwlWindow
+#define Uses_OwlFrameWindow
 #define Uses_OwlBackground
 #define Uses_OwlMenubar
 #define Uses_OwlStatusLine
@@ -262,6 +263,53 @@ void OwlDesktop::handleEvent(OwlEvent* event)
     // 0b
     if (event->eventType == mouseEvent)
     {
+        // 1a. Actieve resize-operatie heeft voorrang
+        if (resizingWindow != nullptr)
+        {
+            auto it = std::find(desktop->childList.begin(), desktop->childList.end(), resizingWindow);
+            if (it == desktop->childList.end())
+            {
+                resizingWindow = nullptr;
+                event->clear();
+                return;
+            }
+
+            int minW = 10;
+            int minH = 4;
+            if (OwlFrameWindow* fw = dynamic_cast<OwlFrameWindow*>(resizingWindow))
+            {
+                minW = fw->getMinWidth();
+                minH = fw->getMinHeight();
+            }
+
+            OwlDimension dim = resizingWindow->getDimensions();
+            int maxBottomY = (statusLine != nullptr) ? (lines - 2) : (lines - 1);
+            int maxRightX = cols - 1;
+
+            if (event->mouseAction == mouseMove)
+            {
+                int clampedX = std::max(dim.getX() + minW - 1, std::min(maxRightX, event->mouseX));
+                int clampedY = std::max(dim.getY() + minH - 1, std::min(maxBottomY, event->mouseY));
+
+                dim.setWidth(clampedX - dim.getX() + 1);
+                dim.setHeigth(clampedY - dim.getY() + 1);
+
+                resizingWindow->setDimensions(dim);
+                event->clear();
+                show(); // Direct scherm verversen tijdens het resizen
+                return;
+            }
+            if (event->mouseAction == mouseUp)
+            {
+                resizingWindow->setState(sfResizing, false);
+                resizingWindow = nullptr;
+                event->clear();
+                show();
+                return;
+            }
+            event->clear();
+            return;
+        }
         // 1. Actieve sleep-operatie heeft altijd voorrang
         if (draggingWindow != nullptr)
         {
@@ -343,14 +391,21 @@ void OwlDesktop::handleEvent(OwlEvent* event)
                 int clickY = event->mouseY;
 
                 hit->handleEvent(event);
+
+                // Als hit zichzelf in resize-modus heeft gezet (op de rechterbenedenhoek geklikt)
+                if (hit->getState(sfResizing))
+                {
+                    resizingWindow = hit;
+                }
                 // Als hit zichzelf in drag-modus heeft gezet (op de titelbalk geklikt)
-                if (hit->getState(sfDragging))
+                else if (hit->getState(sfDragging))
                 {
                     draggingWindow = hit;
                     OwlDimension dim = hit->getDimensions();
                     dragOffsetX = clickX - dim.getX();
                     dragOffsetY = clickY - dim.getY();
                 }
+
                 if (event->eventType == mouseEvent)
                 {
                     event->clear();

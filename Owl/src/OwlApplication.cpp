@@ -163,10 +163,9 @@ void OwlApplication::getEvent(OwlEvent* event)
 
     OwlDisplay d;
 
-    // In OwlApplication::getEvent(OwlEvent* event), vlak voor: int ch = d.getKey();
-    if (deskTop != nullptr && deskTop->isDragging())
+    if (deskTop != nullptr && (deskTop->isDragging() || deskTop->isResizing()))
     {
-        while (deskTop != nullptr && deskTop->isDragging())
+        while (deskTop != nullptr && (deskTop->isDragging() || deskTop->isResizing()))
         {
             int mx = 0, my = 0;
             bool buttonDown = false;

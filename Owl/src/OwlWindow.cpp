@@ -398,7 +398,26 @@ attr_t OwlWindow::getColor() const
 //--------------------------------------------------------------------
 void OwlWindow::setDimensions(const OwlDimension& dim)
 {
+	int oldW = winattr.dimension.getWidth();
+	int oldH = winattr.dimension.getHeight();
+	int newW = dim.getWidth();
+	int newH = dim.getHeight();
+
 	winattr.dimension = dim;
+
+	if (oldW != newW || oldH != newH)
+	{
+		if (winattr.buf != nullptr)
+		{
+			delete[] winattr.buf;
+			winattr.buf = nullptr;
+		}
+		if (newW > 0 && newH > 0)
+		{
+			winattr.buf = new attr_t[(newH + 1) * (newW + 1)]();
+		}
+		onResize(newW, newH);
+	}
 }
 
 //--------------------------------------------------------------------
