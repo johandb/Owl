@@ -473,12 +473,13 @@ void OwlEditor::paint()
     OwlDimension dim = getDimensions();
     int x = dim.getX();
     int y = dim.getY();
+    for (OwlWindow* p = getParent(); p != nullptr; p = p->getParent())
+    {
+        x += p->getDimensions().getX();
+        y += p->getDimensions().getY();
+    }
     int w = dim.getWidth();
     int h = dim.getHeight();
-    if (w <= 0 || h <= 0)
-    {
-        return;
-    }
 
     attr_t textAttr = mapColor(palText, getColor());
     attr_t selAttr = textAttr | A_REVERSE;
@@ -552,14 +553,22 @@ void OwlEditor::handleEvent(OwlEvent* event)
     if (event->eventType == mouseEvent)
     {
         OwlDimension dim = getDimensions();
+        int screenX = dim.getX();
+        int screenY = dim.getY();
+        for (OwlWindow* p = getParent(); p != nullptr; p = p->getParent())
+        {
+            screenX += p->getDimensions().getX();
+            screenY += p->getDimensions().getY();
+        }
+
         if (!lines.empty() &&
-            event->mouseX >= dim.getX() && event->mouseX < dim.getX() + dim.getWidth() &&
-            event->mouseY >= dim.getY() && event->mouseY < dim.getY() + dim.getHeight())
+            event->mouseX >= screenX && event->mouseX < screenX + dim.getWidth() &&
+            event->mouseY >= screenY && event->mouseY < screenY + dim.getHeight())
         {
             select();
             clearSelection();
 
-            int clickedRow = topRow + (event->mouseY - dim.getY());
+            int clickedRow = topRow + (event->mouseY - screenY);
             int maxRow = static_cast<int>(lines.size()) - 1;
             if (clickedRow < 0)
             {
@@ -571,7 +580,7 @@ void OwlEditor::handleEvent(OwlEvent* event)
             }
             cursorRow = clickedRow;
 
-            int clickedCol = leftCol + (event->mouseX - dim.getX());
+            int clickedCol = leftCol + (event->mouseX - screenX);
             int lineLen = static_cast<int>(lines[static_cast<size_t>(cursorRow)].size());
             if (clickedCol < 0)
             {

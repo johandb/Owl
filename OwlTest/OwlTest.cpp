@@ -564,7 +564,7 @@ void MyApp::init()
 	mainWindow->insert(new OwlButton(12, 6, 12, "~T~oon", this, &MyApp::showGreeting));
 	deskTop->insert(mainWindow);
 	OwlFrameWindow* editorWin = new OwlFrameWindow(2, 2, 10, 40, "Editor");
-	OwlEditor* editor = new OwlEditor(3, 3, 8, 38);
+	OwlEditor* editor = new OwlEditor(1, 1, 8, 38);
 	editor->setGrowMode(gfGrowHiX | gfGrowHiY);
 	editor->loadFromFile("README.md");
 	editorWin->insert(editor);
