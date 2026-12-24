@@ -467,19 +467,20 @@ void OwlEditor::handleDelete()
 }
 
 //-----------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------
 void OwlEditor::paint()
 {
-    OwlDisplay b;
-    OwlDimension dim = getDimensions();
-    int x = dim.getX();
-    int y = dim.getY();
-    for (OwlWindow* p = getParent(); p != nullptr; p = p->getParent())
+    OwlRect bounds = getClippedBounds();
+    if (bounds.isEmpty())
     {
-        x += p->getDimensions().getX();
-        y += p->getDimensions().getY();
+        return;
     }
-    int w = dim.getWidth();
-    int h = dim.getHeight();
+
+    OwlDisplay b;
+    int x = bounds.screenX;
+    int y = bounds.screenY;
+    int w = bounds.width;
+    int h = bounds.height;
 
     attr_t textAttr = mapColor(palText, getColor());
     attr_t selAttr = textAttr | A_REVERSE;
@@ -491,18 +492,20 @@ void OwlEditor::paint()
     int eCol = 0;
     bool activeSel = getOrderedSelection(sRow, sCol, eRow, eCol);
 
+    int effLeftCol = leftCol + bounds.offsetX;
+
     for (int row = 0; row < h; ++row)
     {
         b.moveChar(kbSpace, 0, w, textAttr);
 
-        int lineIdx = topRow + row;
+        int lineIdx = topRow + bounds.offsetY + row;
         if (lineIdx >= 0 && lineIdx < static_cast<int>(lines.size()))
         {
             const std::string& line = lines[static_cast<size_t>(lineIdx)];
-            if (leftCol < static_cast<int>(line.size()))
+            if (effLeftCol < static_cast<int>(line.size()))
             {
                 std::string slice = line.substr(
-                    static_cast<size_t>(leftCol),
+                    static_cast<size_t>(effLeftCol),
                     static_cast<size_t>(w)
                 );
                 b.moveStr(slice, 0, textAttr);
@@ -514,18 +517,18 @@ void OwlEditor::paint()
                 int fromCol = (lineIdx == sRow) ? sCol : 0;
                 int toCol = (lineIdx == eRow) ? eCol : (lineLen + 1);
 
-                int visFrom = (fromCol > leftCol) ? fromCol : leftCol;
-                int visTo = (toCol < leftCol + w) ? toCol : (leftCol + w);
+                int visFrom = (fromCol > effLeftCol) ? fromCol : effLeftCol;
+                int visTo = (toCol < effLeftCol + w) ? toCol : (effLeftCol + w);
                 for (int c = visFrom; c < visTo; ++c)
                 {
                     char ch = (c < lineLen) ? line[static_cast<size_t>(c)] : ' ';
-                    b.moveChar(static_cast<unsigned char>(ch), c - leftCol, 1, selAttr);
+                    b.moveChar(static_cast<unsigned char>(ch), c - effLeftCol, 1, selAttr);
                 }
             }
 
             if (lineIdx == cursorRow && (getState(sfFocused) || getState(sfSelected)))
             {
-                int screenCol = cursorCol - leftCol;
+                int screenCol = cursorCol - effLeftCol;
                 if (screenCol >= 0 && screenCol < w)
                 {
                     char under = (cursorCol < static_cast<int>(line.size()))

@@ -28,6 +28,7 @@
 #define Uses_OwlStatusLine
 #define Uses_OwlFileDialog
 #define Uses_OwlEditor
+#define Uses_OwlCalendar
 
 #include <cstddef>
 #include <cstring>
@@ -59,6 +60,7 @@ const int cmAbout = 9;
 const int cmTableDemo = 10;
 const int cmComboDemo = 11;
 const int cmDosShell = 12;
+const int cmCalendar = 13;
 
 const int cmBrowse = 30;
 
@@ -175,6 +177,20 @@ void MyApp::handleEvent(OwlEvent* event)
 			execDialog(dlg, &settings, this, &MyApp::showSettingsResult);
 
 			event->clear();
+			break;
+		}
+
+		case cmCalendar:
+		{
+			OwlFrameWindow* calWin = new OwlFrameWindow(10, 4, 12, 26, "Kalender");
+			OwlCalendar* calendar = new OwlCalendar(2, 1); // Start automatisch op vandaag
+			calendar->setOnSelect([](const OwlDate& d)
+			{
+				// Wordt aangeroepen zodra een gebruiker op een datum klikt of Enter drukt
+			});
+			calWin->insert(calendar);
+			OwlDesktop* deskTop = getDesktop();
+			deskTop->insert(calWin);
 			break;
 		}
 
@@ -535,6 +551,7 @@ OwlMenubar* MyApp::initMenubar()
 		*new OwlMenuItem("~C~hange dir...", cmChangeDir) +
 		newLine() +
 		*new OwlMenuItem("DOS ~s~hell", cmDosShell) +
+		*new OwlMenuItem("Calendar", cmCalendar) +
 		newLine() +
 		*new OwlMenuItem("E~x~it", cmExit);
 	OwlSubMenu& sub2 =

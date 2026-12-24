@@ -78,21 +78,18 @@ void OwlButton::executeAction()
 //-----------------------------------------------------------------------------------
 void OwlButton::paint()
 {
+    OwlRect bounds = getClippedBounds();
+    if (bounds.isEmpty())
+    {
+        return;
+    }
+
     OwlDisplay b;
     OwlDimension dim = getDimensions();
     int w = dim.getWidth();
     if (w < 4)
     {
         return;
-    }
-
-    int screenX = dim.getX();
-    int screenY = dim.getY();
-    if (parent != nullptr)
-    {
-        OwlDimension pDim = parent->getDimensions();
-        screenX += pDim.getX();
-        screenY += pDim.getY();
     }
 
     bool isFocused = getState(sfSelected);
@@ -124,8 +121,7 @@ void OwlButton::paint()
         if (rawTitle[i] != kbTilde)
         {
             b.moveChar(rawTitle[i], col++, 1, btnColor);
-        }
-        else
+        } else
         {
             ++i;
             if (i < rawTitle.length())
@@ -139,7 +135,7 @@ void OwlButton::paint()
         }
     }
 
-    b.writeLine(screenY, screenX, w, 1);
+    b.writeLine(bounds.screenY, bounds.screenX, bounds.width, 1);
 }
 
 //-----------------------------------------------------------------------------------

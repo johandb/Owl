@@ -69,19 +69,13 @@ void OwlLabel::handleEvent(OwlEvent* event)
 //-----------------------------------------------------------------------------------
 void OwlLabel::paint()
 {
-    OwlDisplay b;
-    OwlDimension dim = getDimensions();
-
-    // Bereken schermpositie (relatief ten opzichte van het parent-venster)
-    int screenX = dim.getX();
-    int screenY = dim.getY();
-    if (parent != nullptr)
+    OwlRect bounds = getClippedBounds();
+    if (bounds.isEmpty())
     {
-        OwlDimension pDim = parent->getDimensions();
-        screenX += pDim.getX();
-        screenY += pDim.getY();
+        return;
     }
 
+    OwlDisplay b;
     attr_t normalColor = getColor();
     attr_t hotColor = cSelhotWindow;
 
@@ -91,8 +85,7 @@ void OwlLabel::paint()
         if (text[i] != kbTilde)
         {
             b.moveChar(text[i], col++, 1, normalColor);
-        }
-        else
+        } else
         {
             ++i; // Sla openingstilde over
             if (i < text.length())
@@ -106,8 +99,9 @@ void OwlLabel::paint()
         }
     }
 
-    if (col > 0)
+    int drawW = std::min(col, bounds.width);
+    if (drawW > 0)
     {
-        b.writeLine(screenY, screenX, col, 1);
+        b.writeLine(bounds.screenY, bounds.screenX, drawW, 1);
     }
 }

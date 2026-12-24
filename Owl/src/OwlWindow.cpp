@@ -367,6 +367,59 @@ void OwlWindow::endModal(int command)
 }
 
 //--------------------------------------------------------------------
+OwlRect OwlWindow::getClippedBounds() const
+{
+	OwlDimension dim = winattr.dimension;
+	int sx = dim.getX();
+	int sy = dim.getY();
+
+	for (const OwlWindow* p = parent; p != nullptr; p = p->parent)
+	{
+		sx += p->winattr.dimension.getX();
+		sy += p->winattr.dimension.getY();
+	}
+
+	int left = sx;
+	int top = sy;
+	int right = sx + dim.getWidth();
+	int bottom = sy + dim.getHeight();
+
+	// Clip tegen alle bovenliggende parent-vensters
+	int pScreenX = sx - dim.getX();
+	int pScreenY = sy - dim.getY();
+
+	for (const OwlWindow* p = parent; p != nullptr; p = p->parent)
+	{
+		OwlDimension pDim = p->winattr.dimension;
+
+		// Top-level vensters (frames/dialogen) hebben een 1-karakter rand rondom
+		int border = p->getState(sfTopLevel) ? 1 : 0;
+
+		int clipLeft = pScreenX + border;
+		int clipTop = pScreenY + border;
+		int clipRight = pScreenX + pDim.getWidth() - border;
+		int clipBottom = pScreenY + pDim.getHeight() - border;
+
+		if (clipLeft > left) left = clipLeft;
+		if (clipTop > top) top = clipTop;
+		if (clipRight < right) right = clipRight;
+		if (clipBottom < bottom) bottom = clipBottom;
+
+		pScreenX -= pDim.getX();
+		pScreenY -= pDim.getY();
+	}
+
+	OwlRect r;
+	r.screenX = left;
+	r.screenY = top;
+	r.width = std::max(0, right - left);
+	r.height = std::max(0, bottom - top);
+	r.offsetX = left - sx;
+	r.offsetY = top - sy;
+	return r;
+}
+
+//--------------------------------------------------------------------
 int OwlWindow::getModalResult() const { return modalResult; }
 
 //--------------------------------------------------------------------
@@ -627,23 +680,15 @@ attr_t OwlWindow::mapColor(size_t role, attr_t fallback) const
 }
 
 //--------------------------------------------------------------------
+//--------------------------------------------------------------------
 bool OwlWindow::containsPoint(int px, int py) const
 {
-	OwlDimension dim = winattr.dimension;
-	int screenX = dim.getX();
-	int screenY = dim.getY();
-
-	for (const OwlWindow* p = parent; p != nullptr; p = p->parent)
-	{
-		OwlDimension pDim = p->winattr.dimension;
-		screenX += pDim.getX();
-		screenY += pDim.getY();
-	}
-
-	return px >= screenX
-		&& px < screenX + dim.getWidth()
-		&& py >= screenY
-		&& py < screenY + dim.getHeight();
+	OwlRect bounds = getClippedBounds();
+	return !bounds.isEmpty()
+		&& px >= bounds.screenX
+		&& px < bounds.screenX + bounds.width
+		&& py >= bounds.screenY
+		&& py < bounds.screenY + bounds.height;
 }
 
 //--------------------------------------------------------------------

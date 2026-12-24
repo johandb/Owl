@@ -110,6 +110,11 @@
 #define INCLUDE_OWLINPUTLINE_H
 #endif
 
+#ifdef Uses_OwlCalendar
+#define Uses_OwlWindow
+#define INCLUDE_OWLCALENDAR_H
+#endif
+
 #ifdef Uses_OwlComboBox
 #define Uses_OwlWindow
 #define INCLUDE_OWLCOMBOBOX_H
@@ -230,6 +235,10 @@
 
 #if defined(INCLUDE_OWLLABEL_H)
 #include <OwlLabel.h>
+#endif
+
+#if defined(INCLUDE_OWLCALENDAR_H)
+#include <OwlCalendar.h>
 #endif
 
 #if defined(INCLUDE_OWLLIST_H)

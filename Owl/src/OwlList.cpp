@@ -222,7 +222,8 @@ void OwlList::setOnActivate(ActionCallback callback)
 //-----------------------------------------------------------------------------------
 void OwlList::ensureVisible()
 {
-    int h = getDimensions().getHeight();
+    OwlRect bounds = getClippedBounds();
+    int h = bounds.isEmpty() ? getDimensions().getHeight() : bounds.height;
     if (h <= 0)
     {
         return;
@@ -231,8 +232,7 @@ void OwlList::ensureVisible()
     if (selectedIndex < topIndex)
     {
         topIndex = selectedIndex;
-    }
-    else if (selectedIndex >= topIndex + h)
+    } else if (selectedIndex >= topIndex + h)
     {
         topIndex = selectedIndex - h + 1;
     }
@@ -241,19 +241,15 @@ void OwlList::ensureVisible()
 //-----------------------------------------------------------------------------------
 void OwlList::paint()
 {
-    OwlDisplay b;
-    OwlDimension dim = getDimensions();
-    int w = dim.getWidth();
-    int h = dim.getHeight();
-
-    int screenX = dim.getX();
-    int screenY = dim.getY();
-    if (parent != nullptr)
+    OwlRect bounds = getClippedBounds();
+    if (bounds.isEmpty())
     {
-        OwlDimension pDim = parent->getDimensions();
-        screenX += pDim.getX();
-        screenY += pDim.getY();
+        return;
     }
+
+    OwlDisplay b;
+    int w = bounds.width;
+    int h = bounds.height;
 
     ensureVisible();
 
@@ -262,7 +258,7 @@ void OwlList::paint()
 
     for (int row = 0; row < h; ++row)
     {
-        int itemIdx = topIndex + row;
+        int itemIdx = topIndex + bounds.offsetY + row;
         bool isCurrentRow = (!items.empty() && itemIdx == selectedIndex);
 
         attr_t rowAttr = normalAttr;
@@ -282,13 +278,17 @@ void OwlList::paint()
                 displayLine = prefix + displayLine;
             }
 
-            if (w > 0)
+            if (bounds.offsetX < static_cast<int>(displayLine.size()))
             {
-                b.moveStr(displayLine.substr(0, static_cast<size_t>(w)), 0, rowAttr);
+                std::string visibleSlice = displayLine.substr(
+                    static_cast<size_t>(bounds.offsetX),
+                    static_cast<size_t>(w)
+                );
+                b.moveStr(visibleSlice, 0, rowAttr);
             }
         }
 
-        b.writeLine(screenY + row, screenX, w, 1);
+        b.writeLine(bounds.screenY + row, bounds.screenX, w, 1);
     }
 }
 
@@ -299,23 +299,17 @@ void OwlList::handleEvent(OwlEvent* event)
     {
         if (!items.empty() && containsPoint(event->mouseX, event->mouseY))
         {
-            int screenX = getDimensions().getX();
-            int screenY = getDimensions().getY();
-            if (parent != nullptr)
-            {
-                OwlDimension pDim = parent->getDimensions();
-                screenX += pDim.getX();
-                screenY += pDim.getY();
-            }
+            OwlRect bounds = getClippedBounds();
+            int clickedIndex = topIndex + bounds.offsetY + (event->mouseY - bounds.screenY);
 
-            int clickedIndex = topIndex + (event->mouseY - screenY);
             if (clickedIndex >= 0 && clickedIndex < static_cast<int>(items.size()))
             {
                 select();
                 setSelectedIndex(clickedIndex);
 
+                int relX = bounds.offsetX + (event->mouseX - bounds.screenX);
                 if (selectionMode == OwlListSelectionMode::Multi &&
-                    event->mouseX >= screenX && event->mouseX < screenX + 4)
+                    relX >= 0 && relX < 4)
                 {
                     toggleItemMarked(clickedIndex);
                 }
@@ -331,7 +325,8 @@ void OwlList::handleEvent(OwlEvent* event)
         return;
     }
 
-    int pageStep = getDimensions().getHeight();
+    OwlRect bounds = getClippedBounds();
+    int pageStep = bounds.isEmpty() ? getDimensions().getHeight() : bounds.height;
     if (pageStep < 1)
     {
         pageStep = 1;

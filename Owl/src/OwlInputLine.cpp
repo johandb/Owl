@@ -34,26 +34,20 @@ OwlInputLine::~OwlInputLine()
 //-----------------------------------------------------------------------------------
 void OwlInputLine::paint()
 {
-    OwlDisplay b;
-    OwlDimension dim = getDimensions();
-    int w = dim.getWidth();
-
-    // Bereken schermpositie relatief ten opzichte van parent-venster
-    int screenX = dim.getX();
-    int screenY = dim.getY();
-    if (parent != nullptr)
+    OwlRect bounds = getClippedBounds();
+    if (bounds.isEmpty())
     {
-        OwlDimension pDim = parent->getDimensions();
-        screenX += pDim.getX();
-        screenY += pDim.getY();
+        return;
     }
 
-    // Zorg dat de cursor altijd binnen het zichtbare venster blijft (horizontaal scrollen)
+    OwlDisplay b;
+    int w = bounds.width;
+
+    // Zorg dat de cursor altijd binnen het zichtbare (geclipte) venster blijft
     if (curPos < firstPos)
     {
         firstPos = curPos;
-    }
-    else if (curPos >= firstPos + w)
+    } else if (curPos >= firstPos + w)
     {
         firstPos = curPos - w + 1;
     }
@@ -62,17 +56,17 @@ void OwlInputLine::paint()
     bool isFocused = getState(sfSelected);
     attr_t fieldAttr = isFocused ? cItemsel : getColor();
 
-    // Vul eerst het hele veld met spaties
+    // Vul eerst het hele zichtbare veld met spaties
     b.moveChar(kbSpace, 0, w, fieldAttr);
 
     // Teken het zichtbare deel van de tekst
     if (firstPos < static_cast<int>(data.length()))
     {
-        std::string visibleText = data.substr(firstPos, w);
+        std::string visibleText = data.substr(firstPos, static_cast<size_t>(w));
         b.moveStr(visibleText, 0, fieldAttr);
     }
 
-    // Teken een zichtbare cursor-blokje op de huidige cursorpositie als het veld focus heeft
+    // Teken een zichtbaar cursor-blokje op de huidige cursorpositie als het veld focus heeft
     if (isFocused)
     {
         int cursorScreenOffset = curPos - firstPos;
@@ -83,7 +77,7 @@ void OwlInputLine::paint()
         }
     }
 
-    b.writeLine(screenY, screenX, w, 1);
+    b.writeLine(bounds.screenY, bounds.screenX, w, 1);
 }
 
 //-----------------------------------------------------------------------------------
@@ -93,21 +87,15 @@ void OwlInputLine::handleEvent(OwlEvent* event)
     {
         if (containsPoint(event->mouseX, event->mouseY))
         {
-            int screenX = getDimensions().getX();
-            if (parent != nullptr)
-            {
-                screenX += parent->getDimensions().getX();
-            }
-
+            OwlRect bounds = getClippedBounds();
             select();
 
-            int clickedPos = firstPos + (event->mouseX - screenX);
+            int clickedPos = firstPos + bounds.offsetX + (event->mouseX - bounds.screenX);
             int dataLen = static_cast<int>(data.length());
             if (clickedPos < 0)
             {
                 clickedPos = 0;
-            }
-            else if (clickedPos > dataLen)
+            } else if (clickedPos > dataLen)
             {
                 clickedPos = dataLen;
             }

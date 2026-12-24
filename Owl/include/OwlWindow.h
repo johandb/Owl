@@ -46,6 +46,18 @@ enum GrowFlags
     gfGrowRel = 0x10  // Optioneel: proportioneel meeschalen
 };
 
+struct OwlRect
+{
+    int screenX = 0; // Absolute X-positie op het scherm
+    int screenY = 0; // Absolute Y-positie op het scherm
+    int width = 0;   // Zichtbare breedte (geclipt tegen parents)
+    int height = 0;  // Zichtbare hoogte (geclipt tegen parents)
+    int offsetX = 0; // Hoeveel kolommen links zijn afgesneden
+    int offsetY = 0; // Hoeveel rijen boven zijn afgesneden
+
+    bool isEmpty() const { return width <= 0 || height <= 0; }
+};
+
 //-------------------------------------------------------------------------------
 class OwlWindowAttr
 {
@@ -105,6 +117,7 @@ public:
     OwlWindow* handleMouseClick(int px, int py);
 
     // Getters
+    OwlRect getClippedBounds() const;
     OwlDimension getDimensions() const;
     std::string getTitle() const;
     attr_t getColor() const;
