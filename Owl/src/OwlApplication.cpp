@@ -248,6 +248,22 @@ void OwlApplication::handleEvent(OwlEvent* event)
     // 0. Als de menubalk open/geselecteerd is (bijv. na F10), krijgt die als eerste het event
     if (menuBar != 0 && (menuBar->getState(sfSelected) || menuBar->getState(sfFocused)))
     {
+        if (ignoreNextMenuMouseUp && event->eventType == mouseEvent)
+        {
+            if (event->mouseAction == mouseMove)
+            {
+                event->clear();
+                return;
+            }
+            if (event->mouseAction == mouseUp)
+            {
+                ignoreNextMenuMouseUp = false;
+                event->clear();
+                return;
+            }
+        }
+        ignoreNextMenuMouseUp = false;
+
         menuBar->handleEvent(event);
         if (event->eventType == noEvent)
         {
@@ -258,7 +274,17 @@ void OwlApplication::handleEvent(OwlEvent* event)
     // 1. Geef het event aan de desktop (die het doorgeeft aan menuBar, statusLine en windows)
     if (deskTop)
     {
+        bool menuWasClosed = (menuBar != 0 && !menuBar->getState(sfSelected) && !menuBar->getState(sfFocused));
+        bool wasMouseDown = (event->eventType == mouseEvent && event->mouseAction == mouseDown);
+
         deskTop->handleEvent(event);
+
+        // Als het menu zojuist door een muisklik (bijv. op F10 in de statusbalk) is geopend:
+        if (wasMouseDown && menuWasClosed && menuBar != 0 &&
+            (menuBar->getState(sfSelected) || menuBar->getState(sfFocused)))
+        {
+            ignoreNextMenuMouseUp = true;
+        }
     }
 
     // 2. Vang onverwerkte events op applicatieniveau op
@@ -269,8 +295,7 @@ void OwlApplication::handleEvent(OwlEvent* event)
             running = false;
             event->clear();
         }
-    }
-    else if (event->eventType == commandEvent)
+    } else if (event->eventType == commandEvent)
     {
         if (event->command == 999)
         {

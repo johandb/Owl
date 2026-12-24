@@ -96,6 +96,7 @@ namespace owl
 
     private:
         static OwlApplication* instance;
+        bool ignoreNextMenuMouseUp = false;
 
         OwlWindow* mainWindow;
         OwlDesktop* deskTop;

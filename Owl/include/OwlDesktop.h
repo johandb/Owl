@@ -58,6 +58,7 @@ private:
     int dragOffsetX = 0;
     int dragOffsetY = 0;
     OwlWindow* resizingWindow = nullptr;
+    bool ignoreNextMenuMouseUp = false;
 
     OwlWindow* desktop;
     OwlMenubar* menuBar;

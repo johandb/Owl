@@ -253,6 +253,17 @@ void OwlDesktop::handleEvent(OwlEvent* event)
     // 0. Als de menubalk openstaat (na F10), krijgt die exclusief het event
     if (menuBar && menuBar->getState(sfSelected))
     {
+        if (ignoreNextMenuMouseUp && event->eventType == mouseEvent && event->mouseAction == mouseUp)
+        {
+            ignoreNextMenuMouseUp = false;
+            event->clear();
+            return;
+        }
+        if (event->eventType == mouseEvent && event->mouseAction == mouseDown)
+        {
+            ignoreNextMenuMouseUp = false;
+        }
+
         menuBar->handleEvent(event);
         if (menuBar->getState(sfSelected) || event->eventType == noEvent)
         {
@@ -371,7 +382,7 @@ void OwlDesktop::handleEvent(OwlEvent* event)
             {
                 if (event->key == kbF10)
                 {
-                    event->key = kbF10;
+                    ignoreNextMenuMouseUp = true;
                 }
                 menuBar->handleEvent(event);
             }
