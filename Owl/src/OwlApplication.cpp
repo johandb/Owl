@@ -163,6 +163,7 @@ void OwlApplication::getEvent(OwlEvent* event)
 
     OwlDisplay d;
 
+#ifdef _WIN32
     if (deskTop != nullptr && (deskTop->isDragging() || deskTop->isResizing()))
     {
         while (deskTop != nullptr && (deskTop->isDragging() || deskTop->isResizing()))
@@ -180,6 +181,7 @@ void OwlApplication::getEvent(OwlEvent* event)
             napms(10); // Wacht 10 ms en kijk opnieuw, zonder ooit het blokkerende d.getKey() in te gaan!
         }
     }
+#endif
 
     int ch = d.getKey();
 

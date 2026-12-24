@@ -74,6 +74,11 @@ void OwlDisplay::init()
 
         mousemask(ALL_MOUSE_EVENTS | REPORT_MOUSE_POSITION, nullptr);
         mouseinterval(0);
+#ifndef _WIN32
+        // Schakel muisbewegingen (ook tijdens ingedrukte knop) en SGR-coördinaten in voor Linux-terminals
+        printf("\033[?1003h\033[?1006h");
+        fflush(stdout);
+#endif
 #ifdef PDCURSES
         mouse_on(REPORT_MOUSE_POSITION);
 #endif
@@ -121,7 +126,6 @@ void OwlDisplay::init()
 }
 
 //--------------------------------------------------------------------
-//--------------------------------------------------------------------
 void OwlDisplay::terminate()
 {
     if (!initialized)
@@ -137,6 +141,11 @@ void OwlDisplay::terminate()
     clear();
     refresh();
     flushinp();
+
+#ifndef _WIN32
+    printf("\033[?1003l\033[?1006l");
+    fflush(stdout);
+#endif
 
     endwin();
 
@@ -224,6 +233,11 @@ bool OwlDisplay::getMouseEvent(int& x, int& y, int& action)
 
     OWL_DEBUG("MOUSE: x=" << x << " y=" << y << " bstate=0x" << std::hex << ev.bstate << std::dec);
 
+    if (ev.bstate & (REPORT_MOUSE_POSITION | BUTTON1_MOVED))
+    {
+        action = mouseMove;
+        return true;
+    }
     if (ev.bstate & BUTTON1_PRESSED)
     {
         action = mouseDown;
@@ -234,15 +248,7 @@ bool OwlDisplay::getMouseEvent(int& x, int& y, int& action)
         action = mouseUp;
         return true;
     }
-#ifdef PDCURSES
-    if (ev.bstate & (BUTTON1_MOVED | REPORT_MOUSE_POSITION))
-#else
-    if (ev.bstate & REPORT_MOUSE_POSITION)
-#endif
-    {
-        action = mouseMove;
-        return true;
-    }
+
     return false;
 }
 
