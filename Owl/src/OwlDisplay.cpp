@@ -233,7 +233,12 @@ bool OwlDisplay::getMouseEvent(int& x, int& y, int& action)
 
     OWL_DEBUG("MOUSE: x=" << x << " y=" << y << " bstate=0x" << std::hex << ev.bstate << std::dec);
 
-    if (ev.bstate & (REPORT_MOUSE_POSITION | BUTTON1_MOVED))
+    mmask_t moveMask = REPORT_MOUSE_POSITION;
+#ifdef BUTTON1_MOVED
+    moveMask |= BUTTON1_MOVED;
+#endif
+
+    if (ev.bstate & moveMask)
     {
         action = mouseMove;
         return true;
@@ -248,7 +253,6 @@ bool OwlDisplay::getMouseEvent(int& x, int& y, int& action)
         action = mouseUp;
         return true;
     }
-
     return false;
 }
 
