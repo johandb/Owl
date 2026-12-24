@@ -34,6 +34,18 @@ const int
     sfDefault = 0x400
 	;
 
+// Grow-vlaggen voor automatisch meeschalen bij resizen
+enum GrowFlags
+{
+    gfNone = 0x00,
+    gfGrowLoX = 0x01, // Linkerkant beweegt mee met breedteverandering (bijv. knop rechtsonder)
+    gfGrowLoY = 0x02, // Bovenkant beweegt mee met hoogteverandering (bijv. knop onderaan)
+    gfGrowHiX = 0x04, // Rechterkant groeit mee met breedte (bijv. tekstveld horizontaal)
+    gfGrowHiY = 0x08, // Onderkant groeit mee met hoogte (bijv. editor of listbox verticaal)
+    gfGrowAll = gfGrowLoX | gfGrowLoY | gfGrowHiX | gfGrowHiY,
+    gfGrowRel = 0x10  // Optioneel: proportioneel meeschalen
+};
+
 //-------------------------------------------------------------------------------
 class OwlWindowAttr
 {
@@ -109,6 +121,11 @@ public:
     virtual void getRecord(void* rec);
     virtual void setRecord(const void* rec);
 
+    void setGrowMode(int mode) { growMode = mode; }
+    int getGrowMode() const { return growMode; }
+
+    virtual void onResize(int oldW, int oldH, int newW, int newH);
+
     friend class OwlDesktop;
 
 protected:
@@ -124,6 +141,7 @@ protected:
     bool modalRunning;
     int modalResult;
     OwlColorPalette palette;
+    int growMode = gfNone;
 };
 
 }

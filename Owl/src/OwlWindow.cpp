@@ -396,6 +396,7 @@ attr_t OwlWindow::getColor() const
 }
 
 //--------------------------------------------------------------------
+//--------------------------------------------------------------------
 void OwlWindow::setDimensions(const OwlDimension& dim)
 {
 	int oldW = winattr.dimension.getWidth();
@@ -416,7 +417,53 @@ void OwlWindow::setDimensions(const OwlDimension& dim)
 		{
 			winattr.buf = new attr_t[(newH + 1) * (newW + 1)]();
 		}
-		onResize(newW, newH);
+		onResize(oldW, oldH, newW, newH);
+	}
+}
+
+//--------------------------------------------------------------------
+void OwlWindow::onResize(int oldW, int oldH, int newW, int newH)
+{
+	int dw = newW - oldW;
+	int dh = newH - oldH;
+
+	if (dw == 0 && dh == 0)
+	{
+		return;
+	}
+
+	for (WL it = childList.begin(); it != childList.end(); ++it)
+	{
+		OwlWindow* child = *it;
+		if (child == nullptr || child->getGrowMode() == gfNone)
+		{
+			continue;
+		}
+
+		int mode = child->getGrowMode();
+		OwlDimension cDim = child->getDimensions();
+
+		int x1 = cDim.getX();
+		int y1 = cDim.getY();
+		int x2 = x1 + cDim.getWidth();
+		int y2 = y1 + cDim.getHeight();
+
+		if (mode & gfGrowLoX) x1 += dw;
+		if (mode & gfGrowHiX) x2 += dw;
+		if (mode & gfGrowLoY) y1 += dh;
+		if (mode & gfGrowHiY) y2 += dh;
+
+		// Voorkom negatieve of 0-afmetingen bij een control
+		int finalW = std::max(1, x2 - x1);
+		int finalH = std::max(1, y2 - y1);
+
+		cDim.setX(x1);
+		cDim.setY(y1);
+		cDim.setWidth(finalW);
+		cDim.setHeigth(finalH);
+
+		// Roept recursief ook onResize() op het child aan als dat zelf subviews heeft
+		child->setDimensions(cDim);
 	}
 }
 

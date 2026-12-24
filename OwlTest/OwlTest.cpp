@@ -555,8 +555,10 @@ void MyApp::init()
 {
 	OwlDesktop* deskTop = OwlApplication::getInstance()->getDesktop();
 	OwlFrameWindow* mainWindow = new OwlFrameWindow(25, 3, 10, 40, "Main");
+	nameInput->setGrowMode(gfGrowHiX);
 	mainWindow->insert(new OwlLabel(2, 2, "~N~aam:", nameInput));
 	mainWindow->insert(nameInput);
+	cityInput->setGrowMode(gfGrowHiX);
 	mainWindow->insert(new OwlLabel(2, 4, "~S~tad:", cityInput));
 	mainWindow->insert(cityInput);
 	mainWindow->insert(new OwlButton(12, 6, 12, "~T~oon", this, &MyApp::showGreeting));
