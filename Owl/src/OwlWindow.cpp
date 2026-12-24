@@ -135,8 +135,24 @@ void OwlWindow::restoreWindow()
 //--------------------------------------------------------------------
 void OwlWindow::moveTo(int newX, int newY)
 {
+	int dx = newX - winattr.dimension.getX();
+	int dy = newY - winattr.dimension.getY();
+
 	winattr.dimension.setX(newX);
 	winattr.dimension.setY(newY);
+
+	if (dx != 0 || dy != 0)
+	{
+		for (WL it = childList.begin(); it != childList.end(); ++it)
+		{
+			OwlWindow* child = *it;
+			if (child != nullptr)
+			{
+				OwlDimension cDim = child->getDimensions();
+				child->moveTo(cDim.getX() + dx, cDim.getY() + dy);
+			}
+		}
+	}
 }
 
 //--------------------------------------------------------------------

@@ -48,14 +48,14 @@ void OwlFrameWindow::paint()
     bool isActive = getState(sfSelected) || getState(sfFocused);
 
     attr_t bgAttr = mapColor(palBackground, getColor());
-    attr_t frameAttr = mapColor(palBorder, COLOR_PAIR(4));
+    attr_t frameAttr = mapColor(palBorder, COLOR_PAIR(3));
     if (isActive)
     {
         frameAttr = mapColor(palActiveBorder, frameAttr);
     }
     if (getState(sfDragging) || getState(sfResizing))
     {
-        frameAttr = COLOR_PAIR(1) | A_BOLD; // Groene rand tijdens slepen of resizen
+        frameAttr = COLOR_PAIR(4) | A_BOLD; // Groene rand tijdens slepen of resizen
     }
 
     attr_t titleAttr = isActive ? frameAttr : mapColor(palTitle, frameAttr);

@@ -565,6 +565,7 @@ void MyApp::init()
 	deskTop->insert(mainWindow);
 	OwlFrameWindow* editorWin = new OwlFrameWindow(2, 2, 10, 40, "Editor");
 	OwlEditor* editor = new OwlEditor(3, 3, 8, 38);
+	editor->setGrowMode(gfGrowHiX | gfGrowHiY);
 	editor->loadFromFile("README.md");
 	editorWin->insert(editor);
 	deskTop->insert(editorWin);

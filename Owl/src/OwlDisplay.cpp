@@ -26,6 +26,12 @@ using namespace owl;
 
 bool OwlDisplay::initialized = false;
 
+// Voeg bovenaan OwlDisplay.cpp (onder bool OwlDisplay::initialized = false;) toe:
+#ifdef _WIN32
+static DWORD savedConsoleMode = 0;
+static bool hasSavedConsoleMode = false;
+#endif
+
 namespace
 {
     OwlCell makeCell(wchar_t ch, attr_t attr)
@@ -77,6 +83,8 @@ void OwlDisplay::init()
         DWORD mode = 0;
         if (GetConsoleMode(hIn, &mode))
         {
+            savedConsoleMode = mode;
+            hasSavedConsoleMode = true;
             mode &= ~ENABLE_QUICK_EDIT_MODE;
             mode |= (ENABLE_EXTENDED_FLAGS | ENABLE_MOUSE_INPUT);
             SetConsoleMode(hIn, mode);
@@ -113,12 +121,34 @@ void OwlDisplay::init()
 }
 
 //--------------------------------------------------------------------
+//--------------------------------------------------------------------
 void OwlDisplay::terminate()
 {
-    if (initialized)
+    if (!initialized)
     {
-        endwin();
+        return;
     }
+
+#ifdef PDCURSES
+    mouse_off(ALL_MOUSE_EVENTS | REPORT_MOUSE_POSITION);
+#endif
+    mousemask(0, nullptr);
+
+    clear();
+    refresh();
+    flushinp();
+
+    endwin();
+
+#ifdef _WIN32
+    HANDLE hIn = GetStdHandle(STD_INPUT_HANDLE);
+    if (hasSavedConsoleMode)
+    {
+        SetConsoleMode(hIn, savedConsoleMode);
+    }
+    FlushConsoleInputBuffer(hIn);
+#endif
+
     initialized = false;
 }
 

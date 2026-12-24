@@ -44,6 +44,7 @@ namespace owl
 
         virtual void paint() override;
         virtual void handleEvent(OwlEvent* event) override;
+        virtual void onResize(int oldW, int oldH, int newW, int newH) override;
 
     protected:
         void ensureCursorVisible();

@@ -540,6 +540,13 @@ void OwlEditor::paint()
 }
 
 //-----------------------------------------------------------------------------------
+void OwlEditor::onResize(int oldW, int oldH, int newW, int newH)
+{
+    OwlWindow::onResize(oldW, oldH, newW, newH);
+    ensureCursorVisible();
+}
+
+//-----------------------------------------------------------------------------------
 void OwlEditor::handleEvent(OwlEvent* event)
 {
     if (event->eventType == mouseEvent)
