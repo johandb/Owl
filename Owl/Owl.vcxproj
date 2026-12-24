@@ -174,6 +174,7 @@
     <ClInclude Include="include\OwlRadioButtonGroup.h" />
     <ClInclude Include="include\OwlStatusLine.h" />
     <ClInclude Include="include\OwlTable.h" />
+    <ClInclude Include="include\OwlValidator.h" />
     <ClInclude Include="include\OwlWindow.h" />
   </ItemGroup>
   <ItemGroup>

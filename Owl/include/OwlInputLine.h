@@ -13,6 +13,7 @@
 
 namespace owl
 {
+    class OwlValidator;
 
     class OwlInputLine : public OwlWindow
     {
@@ -31,11 +32,18 @@ namespace owl
         virtual void getRecord(void* rec) override;
         virtual void setRecord(const void* rec) override;
 
+        void setValidator(OwlValidator* val, bool takeOwnership = true);
+        OwlValidator* getValidator() const { return validator; }
+        bool validate(bool showMessage = true) const;
+
     private:
         std::string data;
         int maxLen;
         int curPos;     // Positie van de cursor in de tekst
         int firstPos;   // Eerste zichtbare teken (bij horizontaal scrollen)
+        
+        OwlValidator* validator = nullptr;
+        bool ownsValidator = false;
     };
 
 }

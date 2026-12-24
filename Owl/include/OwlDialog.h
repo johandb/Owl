@@ -22,6 +22,7 @@ namespace owl
         virtual ~OwlDialog();
 
         virtual void handleEvent(OwlEvent* event) override;
+        virtual bool valid(int command);
     };
 
     int execDialog(OwlDialog* dialog, void* data = nullptr, bool autoDelete = true);

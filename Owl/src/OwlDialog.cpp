@@ -7,6 +7,7 @@
 //-----------------------------------------------------------------------------------
 
 #define Uses_OwlDialog
+#define Uses_OwlInputLine
 #define Uses_OwlFrameWindow
 #define Uses_OwlDesktop
 #define Uses_OwlApplication
@@ -61,12 +62,23 @@ void OwlDialog::handleEvent(OwlEvent* event)
     OwlFrameWindow::handleEvent(event);
 
     // 2. Elke knop die een commandEvent oplevert (cmOK, cmCancel, of eigen cm...) sluit de dialoog
-    if (event->eventType == commandEvent && event->command != 0)
+    if (event->eventType == commandEvent)
     {
-        int cmd = event->command;
-        event->clear();
-        endModal(cmd);
-        return;
+        if (event->command == cmOK)
+        {
+            if (valid(cmOK))
+            {
+                endModal(cmOK);
+            }
+            event->clear();
+            return;
+        }
+        if (event->command == cmCancel || event->command == cmClose)
+        {
+            endModal(event->command);
+            event->clear();
+            return;
+        }
     }
 
     // 3. ESC sluit de dialoog standaard met cmCancel
@@ -99,12 +111,33 @@ void OwlDialog::handleEvent(OwlEvent* event)
                 if (triggerEvent.eventType == commandEvent && triggerEvent.command != 0)
                 {
                     event->clear();
-                    endModal(triggerEvent.command);
+                    if (valid(triggerEvent.command))
+                    {
+                        endModal(triggerEvent.command);
+                    }
                 }
                 break;
             }
         }
     }
+}
+
+//-----------------------------------------------------------------------------------
+bool OwlDialog::valid(int command)
+{
+    if (command == cmOK)
+    {
+        for (WL it = childList.begin(); it != childList.end(); ++it)
+        {
+            OwlInputLine* input = dynamic_cast<OwlInputLine*>(*it);
+            if (input != nullptr && !input->validate(true))
+            {
+                input->select(); // Zet focus direct terug op het ongeldige invoerveld
+                return false;
+            }
+        }
+    }
+    return true;
 }
 
 //-----------------------------------------------------------------------------------

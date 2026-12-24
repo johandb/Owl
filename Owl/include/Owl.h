@@ -54,12 +54,16 @@
 
 #ifdef Uses_OwlFileDialog
 #define Uses_OwlDialog
+#define Uses_OwlFrameWindow
 #define INCLUDE_OWLFILEDIALOG_H
+#define INCLUDE_OWLDIALOG_H
+#define INCLUDE_OWLFRAMEWINDOW_H
 #endif
 
 #ifdef Uses_OwlDialog
 #define Uses_OwlFrameWindow
 #define INCLUDE_OWLDIALOG_H
+#define INCLUDE_OWLFRAMEWINDOW_H
 #endif
 
 #ifdef Uses_OwlFrameWindow
@@ -103,6 +107,7 @@
 #ifdef Uses_OwlMessageBox
 #define Uses_OwlFrameWindow
 #define INCLUDE_OWLMESSAGEBOX_H
+#define INCLUDE_OWLFRAMEWINDOW_H
 #endif
 
 #ifdef Uses_OwlInputLine
@@ -266,6 +271,8 @@
 #endif
 
 #if defined(INCLUDE_OWLINPUTLINE_H)
+#define Uses_OwlValidator
+#include <OwlValidator.h>
 #include <OwlInputLine.h>
 #endif
 

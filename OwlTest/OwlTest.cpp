@@ -18,6 +18,7 @@
 #define Uses_OwlMessageBox
 #define Uses_OwlLabel
 #define Uses_OwlInputLine
+#define Uses_OwlValidator
 #define Uses_OwlList
 #define Uses_OwlComboBox
 #define Uses_OwlButton
@@ -166,6 +167,7 @@ void MyApp::handleEvent(OwlEvent* event)
 				settings.sortMode
 			);
 			OwlInputLine* folderInput = new OwlInputLine(12, 8, 28);
+			folderInput->setValidator(new OwlRequiredValidator("Mapnaam mag niet leeg zijn!"));
 
 			dlg->insert(readOnlyBox);
 			dlg->insert(sortGroup);
@@ -182,15 +184,21 @@ void MyApp::handleEvent(OwlEvent* event)
 
 		case cmCalendar:
 		{
-			OwlFrameWindow* calWin = new OwlFrameWindow(10, 4, 12, 26, "Kalender");
+			OwlFrameWindow* calWin = new OwlFrameWindow(10, 4, 11, 28, "Kalender");
+			calWin->setMinSize(28, 11);
+
 			OwlCalendar* calendar = new OwlCalendar(2, 1); // Start automatisch op vandaag
-			calendar->setOnSelect([](const OwlDate& d)
+			calendar->setOnSelect([this](const OwlDate& d)
 			{
-				// Wordt aangeroepen zodra een gebruiker op een datum klikt of Enter drukt
+				char buf[32];
+				std::snprintf(buf, sizeof(buf), "%02d-%02d-%04d", d.day, d.month, d.year);
+				messageBox("Datum gekozen", buf);
 			});
+
 			calWin->insert(calendar);
 			OwlDesktop* deskTop = getDesktop();
 			deskTop->insert(calWin);
+			event->clear();
 			break;
 		}
 
@@ -524,7 +532,7 @@ void MyApp::newFile(std::string msg)
 
 void MyApp::cmOk(OwlDialog* dlg)
 {
-	if (dlg != nullptr)
+	if (dlg != nullptr && dlg->valid(cmOK))
 	{
 		dlg->endModal(cmOK);
 	}

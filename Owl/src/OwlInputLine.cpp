@@ -7,6 +7,8 @@
 //-----------------------------------------------------------------------------------
 
 #define Uses_OwlInputLine
+#define Uses_OwlValidator
+#define Uses_OwlMessageBox
 #define Uses_OwlWindow
 #define Uses_OwlDisplay
 #define Uses_OwlEvent
@@ -29,6 +31,41 @@ OwlInputLine::OwlInputLine(int x, int y, int width, int maxLen)
 //-----------------------------------------------------------------------------------
 OwlInputLine::~OwlInputLine()
 {
+    if (ownsValidator && validator != nullptr)
+    {
+        delete validator;
+        validator = nullptr;
+    }
+}
+
+//-----------------------------------------------------------------------------------
+void OwlInputLine::setValidator(OwlValidator* val, bool takeOwnership)
+{
+    if (ownsValidator && validator != nullptr)
+    {
+        delete validator;
+    }
+    validator = val;
+    ownsValidator = takeOwnership;
+}
+
+//-----------------------------------------------------------------------------------
+bool OwlInputLine::validate(bool showMessage) const
+{
+    if (validator == nullptr)
+    {
+        return true;
+    }
+
+    if (!validator->isValid(data))
+    {
+        if (showMessage)
+        {
+            messageBox("Validatiefout", validator->getErrorMessage(), msgError);
+        }
+        return false;
+    }
+    return true;
 }
 
 //-----------------------------------------------------------------------------------
@@ -162,8 +199,15 @@ void OwlInputLine::handleEvent(OwlEvent* event)
         {
             if (static_cast<int>(data.length()) < maxLen)
             {
-                data.insert(curPos, 1, static_cast<char>(event->key));
-                curPos++;
+                char ch = static_cast<char>(event->key);
+                std::string candidate = data;
+                candidate.insert(curPos, 1, ch);
+
+                if (validator == nullptr || validator->isValidInput(candidate, ch))
+                {
+                    data = candidate;
+                    curPos++;
+                }
             }
             event->clear();
         }

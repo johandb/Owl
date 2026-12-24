@@ -5,7 +5,6 @@
 
 namespace owl
 {
-
     enum OwlMessageMode
     {
         msgInfo,
