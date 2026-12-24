@@ -210,7 +210,7 @@ int OwlDesktop::execView(OwlWindow* view, bool autoDelete)
                 }
                 else
                 {
-                    // Vangnet als OwlMessageBox een eigen child-afhandeling of schermcoördinaten gebruikt
+                    // Vangnet als OwlMessageBox een eigen child-afhandeling of schermcoï¿½rdinaten gebruikt
                     view->handleEvent(&event);
                 }
 
@@ -335,10 +335,10 @@ void OwlDesktop::handleEvent(OwlEvent* event)
             }
             if (event->mouseAction == mouseUp)
             {
-                int minY = (menuBar != nullptr) ? 1 : 0;
-                int maxY = (statusLine != nullptr) ? (lines - 2) : (lines - 1);
-                int newX = std::max(0, std::min(cols - 1, event->mouseX - dragOffsetX));
-                int newY = std::max(minY, std::min(maxY, event->mouseY - dragOffsetY));
+                //int minY = (menuBar != nullptr) ? 1 : 0;
+                //int maxY = (statusLine != nullptr) ? (lines - 2) : (lines - 1);
+                //int newX = std::max(0, std::min(cols - 1, event->mouseX - dragOffsetX));
+                //int newY = std::max(minY, std::min(maxY, event->mouseY - dragOffsetY));
 
                 draggingWindow->setState(sfDragging, false);
                 draggingWindow = nullptr;

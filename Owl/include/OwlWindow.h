@@ -93,7 +93,7 @@ public:
 
     void setFocus(OwlWindow* win);
     void moveTo(int newX, int newY);
-    virtual void onResize(int newWidth, int newHeight) {}
+    virtual void onResize(int /*newWidth*/, int /*newHeight*/) {}
 
 	std::string toString() const;
 

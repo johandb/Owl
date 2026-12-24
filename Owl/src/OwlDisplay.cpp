@@ -234,7 +234,11 @@ bool OwlDisplay::getMouseEvent(int& x, int& y, int& action)
         action = mouseUp;
         return true;
     }
+#ifdef PDCURSES
     if (ev.bstate & (BUTTON1_MOVED | REPORT_MOUSE_POSITION))
+#else
+    if (ev.bstate & REPORT_MOUSE_POSITION)
+#endif
     {
         action = mouseMove;
         return true;
@@ -279,6 +283,9 @@ bool OwlDisplay::pollMouseDrag(int& x, int& y, bool& buttonDown)
     }
     return false;
 #else
+    (void)x;
+    (void)y;
+    (void)buttonDown;
     return false;
 #endif
 }

@@ -37,9 +37,11 @@ namespace owl
         void setText(const std::string& value);
 
         // Dropdown-status en gedrag
+        using OwlWindow::close;
         bool isOpen() const noexcept { return open_; }
         void open();
         void close(bool commitHighlight = false);
+
         void setEditable(bool editable) noexcept { editable_ = editable; }
         bool isEditable() const noexcept { return editable_; }
 
