@@ -253,6 +253,7 @@ bool OwlMenubar::activateMenuItem(OwlMenuItem* item, OwlEvent* event)
 }
 
 //-----------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------
 void OwlMenubar::paint()
 {
 	OwlDisplay b;
@@ -260,8 +261,6 @@ void OwlMenubar::paint()
 
 	// 1. Teken de lege menubalk over de gehele breedte
 	b.moveChar(kbSpace, 0, dimension.getWidth(), cMenu);
-
-	int activeMenuX = 0;
 
 	if (menus != 0)
 	{
@@ -273,12 +272,6 @@ void OwlMenubar::paint()
 			std::string name = p->getName();
 			bool isSelectedMenu = (active && p == currentMenu);
 
-			if (isSelectedMenu)
-			{
-				activeMenuX = l - 1;
-			}
-
-			// Gebruik jouw exacte constanten uit OwlDisplay.h
 			attr_t normalColor = isSelectedMenu ? cItemsel : cMenu;
 			attr_t hotColor = isSelectedMenu ? cItemhot : cSelhotMenu;
 
@@ -293,8 +286,7 @@ void OwlMenubar::paint()
 				{
 					b.moveChar(name[i], l, 1, normalColor);
 					l++;
-				}
-				else
+				} else
 				{
 					i++; // Sla openingstilde over
 					if (i < name.length())
@@ -321,39 +313,14 @@ void OwlMenubar::paint()
 
 	b.writeLine(dimension.getY(), dimension.getX(), dimension.getWidth(), dimension.getHeight());
 
-	// 2. Teken het uitklapmenu als de menubalk actief is
+	// 2. Teken het uitklapmenu als de menubalk actief is (gebruikt direct getSubMenuBounds)
 	int startX = 0;
 	int startY = 0;
 	int boxWidth = 0;
 	int itemCount = 0;
-	if (active && getSubMenuBounds(startX, startY, boxWidth, itemCount)) {
-		OwlMenuItem* subItem = currentMenu->subMenu->getItems();
 
-		// Bereken de breedte op basis van het langste item
-		int maxWidth = 0;
-		OwlMenuItem* temp = subItem;
-		while (temp != 0)
-		{
-			int visibleLen = 0;
-			std::string itemName = temp->getName();
-			for (unsigned int i = 0; i < itemName.length(); i++)
-			{
-				if (itemName[i] != kbTilde) visibleLen++;
-			}
-			if (visibleLen > maxWidth) maxWidth = visibleLen;
-			temp = temp->next;
-		}
-
-		int boxWidth = maxWidth + 4;
-		int startY = dimension.getY() + 1;
-		int startX = activeMenuX;
-
-		if (startX + boxWidth > dimension.getWidth())
-		{
-			startX = dimension.getWidth() - boxWidth;
-		}
-
-		// In OwlMenubar::paint(), vervang het tekenen van het uitklapmenu (stap 2) door:
+	if (active && getSubMenuBounds(startX, startY, boxWidth, itemCount))
+	{
 #ifdef OWL_WIDE_CURSES
 		attr_t teeLeft = 0x251C;  // ├
 		attr_t teeRight = 0x2524; // ┤
@@ -369,7 +336,9 @@ void OwlMenubar::paint()
 		b.writeLine(startY, startX, boxWidth, 1);
 
 		// Submenu-items
+		OwlMenuItem* subItem = currentMenu->subMenu->getItems();
 		int curY = startY + 1;
+
 		while (subItem != 0)
 		{
 			std::string itemName = subItem->getName();
@@ -379,8 +348,7 @@ void OwlMenubar::paint()
 				b.moveChar(teeLeft, 0, 1, cMenu);
 				b.moveChar(owlSingleHL, 1, boxWidth - 2, cMenu);
 				b.moveChar(teeRight, boxWidth - 1, 1, cMenu);
-			}
-			else
+			} else
 			{
 				bool isSelectedItem = (subItem == currentItem);
 				attr_t rowColor = isSelectedItem ? cItemsel : cMenu;
@@ -395,8 +363,7 @@ void OwlMenubar::paint()
 					if (itemName[i] != kbTilde)
 					{
 						b.moveChar(itemName[i], col++, 1, rowColor);
-					}
-					else
+					} else
 					{
 						i++;
 						if (i < itemName.length())
@@ -556,121 +523,105 @@ void OwlMenubar::handleEvent(OwlEvent* event)
 
 		switch (event->key)
 		{
-		case kbEsc: // ESC-toets: sluit het menu
-			active = false;
-			setState(sfSelected, false);
-			currentItem = 0;
-			event->clear();
-			break;
+			case kbEsc: // ESC-toets: sluit het menu
+				active = false;
+				setState(sfSelected, false);
+				currentItem = 0;
+				event->clear();
+				break;
 
-		case kbRight: // Volgende hoofdmenu
-			currentMenu = getNextItem(menus->getItems(), currentMenu);
-			currentItem = (currentMenu && currentMenu->subMenu) ? currentMenu->subMenu->getItems() : 0;
-			event->clear();
-			break;
+			case kbRight: // Volgende hoofdmenu
+				currentMenu = getNextItem(menus->getItems(), currentMenu);
+				currentItem = (currentMenu && currentMenu->subMenu) ? currentMenu->subMenu->getItems() : 0;
+				event->clear();
+				break;
 
-		case kbLeft: // Vorige hoofdmenu
-			currentMenu = getPrevItem(menus->getItems(), currentMenu);
-			currentItem = (currentMenu && currentMenu->subMenu) ? currentMenu->subMenu->getItems() : 0;
-			event->clear();
-			break;
+			case kbLeft: // Vorige hoofdmenu
+				currentMenu = getPrevItem(menus->getItems(), currentMenu);
+				currentItem = (currentMenu && currentMenu->subMenu) ? currentMenu->subMenu->getItems() : 0;
+				event->clear();
+				break;
 
-		case kbDown: // Volgende item in het submenu
-			if (subHead)
-			{
-				currentItem = getNextItem(subHead, currentItem);
-				// Sla eventuele scheidingslijnen (newLine() heeft naam "") over
-				if (currentItem && currentItem->getName().empty())
+			case kbDown: // Volgende item in het submenu
+				if (subHead)
 				{
 					currentItem = getNextItem(subHead, currentItem);
+					// Sla eventuele scheidingslijnen (newLine() heeft naam "") over
+					if (currentItem && currentItem->getName().empty())
+					{
+						currentItem = getNextItem(subHead, currentItem);
+					}
 				}
-			}
-			event->clear();
-			break;
+				event->clear();
+				break;
 
-		case kbUp: // Vorige item in het submenu
-			if (subHead)
-			{
-				currentItem = getPrevItem(subHead, currentItem);
-				// Sla eventuele scheidingslijnen over
-				if (currentItem && currentItem->getName().empty())
+			case kbUp: // Vorige item in het submenu
+				if (subHead)
 				{
 					currentItem = getPrevItem(subHead, currentItem);
-				}
-			}
-			event->clear();
-			break;
-
-		case kbReturn:  // Enter-toets (Unix/Linux)
-		case kbEnter:   // Enter-toets (Numpad)
-		case KEY_ENTER: // Enter
-			activateMenuItem(currentItem, event);
-			break;
-
-		default:
-		{
-			char pressed = 0;
-			char altChar = altKeyToChar(event->key);
-			if (altChar != 0)
-			{
-				pressed = altChar;
-			}
-			else if (event->key >= 32 && event->key <= 126)
-			{
-				pressed = static_cast<char>(tolower(static_cast<unsigned char>(event->key)));
-			}
-
-			if (pressed != 0)
-			{
-				// Eerst zoeken in het huidige open submenu (bij losse letter)
-				if (altChar == 0 && subHead)
-				{
-					OwlMenuItem* item = subHead;
-					while (item != 0)
+					// Sla eventuele scheidingslijnen over
+					if (currentItem && currentItem->getName().empty())
 					{
-						if (getHotKey(item->getName()) == pressed &&
-							(item->getCmd() != 0 || item->hasAction()))
-						{
-							OwlMenuItem* chosen = item;
-							active = false;
-							setState(sfSelected, false);
+						currentItem = getPrevItem(subHead, currentItem);
+					}
+				}
+				event->clear();
+				break;
 
-							if (chosen->hasAction())
+			case kbReturn:  // Enter-toets (Unix/Linux)
+			case kbEnter:   // Enter-toets (Numpad)
+			case KEY_ENTER: // Enter
+				activateMenuItem(currentItem, event);
+				break;
+
+			default:
+			{
+				char pressed = 0;
+				char altChar = altKeyToChar(event->key);
+				if (altChar != 0)
+				{
+					pressed = altChar;
+				} else if (event->key >= 32 && event->key <= 126)
+				{
+					pressed = static_cast<char>(tolower(static_cast<unsigned char>(event->key)));
+				}
+
+				if (pressed != 0)
+				{
+					// Eerst zoeken in het huidige open submenu (bij losse letter)
+					if (altChar == 0 && subHead)
+					{
+						OwlMenuItem* item = subHead;
+						while (item != 0)
+						{
+							if (getHotKey(item->getName()) == pressed &&
+								activateMenuItem(item, event))
 							{
+								return;
+							}
+							item = item->next;
+						}
+					}
+
+					// Daarna zoeken bij de hoofdmenu's op de menubalk (zoals ~F~ile, ~E~dit, ~H~elp)
+					if (menus != 0)
+					{
+						OwlMenuItem* top = menus->getItems();
+						while (top != 0)
+						{
+							if (getHotKey(top->getName()) == pressed)
+							{
+								currentMenu = top;
+								currentItem = (top->subMenu) ? top->subMenu->getItems() : 0;
 								event->clear();
-								chosen->executeAction();
+								return;
 							}
-							else
-							{
-								event->eventType = commandEvent;
-								event->command = chosen->getCmd();
-								event->key = 0;
-							}
-							return;
+							top = top->next;
 						}
-						item = item->next;
 					}
 				}
-
-				// Daarna zoeken bij de hoofdmenu's op de menubalk (zoals ~F~ile, ~E~dit, ~H~elp)
-				if (menus != 0)
-				{
-					OwlMenuItem* top = menus->getItems();
-					while (top != 0)
-					{
-						if (getHotKey(top->getName()) == pressed)
-						{
-							currentMenu = top;
-							currentItem = (top->subMenu) ? top->subMenu->getItems() : 0;
-							event->clear();
-							return;
-						}
-						top = top->next;
-					}
-				}
+				break;
 			}
-			break;
-		}
 		}
 	}
 }

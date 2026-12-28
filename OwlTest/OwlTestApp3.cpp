@@ -18,6 +18,7 @@
 #define Uses_OwlButton
 #define Uses_OwlMessageBox
 #define Uses_OwlMenubar
+#define Uses_OwlStatusLine
 
 #include <Owl.h>
 #include <cstdlib>
@@ -126,6 +127,12 @@ void OwlTest3::authenticate()
 			*new OwlMenuItem("E~x~it", this, &OwlTest3::stop);
 		menuBar = new OwlMenubar(sub1);
 		getDesktop()->setMenubar(menuBar);
+
+		statusLine = new OwlStatusLine(getDesktop()->desktopHeight() - 1, getDesktop()->desktopWidth(), {
+				OwlStatusItem("~F10~ Menu", kbF10, 0),
+				OwlStatusItem("~Alt+X~ Exit", 'x', this, &OwlTest3::stop)
+			});
+		getDesktop()->setStatusLine(statusLine);
 	}
 	else
 	{
