@@ -76,6 +76,7 @@ public:
 
     static void init();
     static void terminate();
+    static attr_t makeColor(short fg, short bg, attr_t extraAttrs = A_NORMAL);
 
     void show();
 

@@ -21,8 +21,16 @@ namespace owl
         palBorder = 1,
         palText = 2,
         palTitle = 3,
-        palHotText = 4,
-        palActiveBorder = 5
+        palHotText = 4,           // Behouden voor bestaande code (zoals OwlCalendar)
+        palLabelHotText = 4,      // Zelfde index (4): hotkey op vensterachtergrond
+        palActiveBorder = 5,
+        palButton = 6,
+        palButtonSelected = 7,
+        palButtonHotText = 8,     // Hotkey op niet-geselecteerde knop
+        palHotTextSelected = 9,   // Hotkey op geselecteerde knop/control
+        palField = 10,
+        palFieldSelected = 11,
+        palHeader = 12
     };
 
     class OwlColorPalette
@@ -52,6 +60,15 @@ namespace owl
             colors[role] = attr;
         }
 
+        // Hulpfunctie: stelt achtergrond, rand, tekst en RODE hotkey in op dezelfde achtergrondsleur
+        void setWindowColors(short bgColor, short fgColor = COLOR_WHITE, short hotColor = COLOR_RED)
+        {
+            set(palBackground, OwlDisplay::makeColor(fgColor, bgColor, A_BOLD));
+            set(palBorder, OwlDisplay::makeColor(fgColor, bgColor));
+            set(palText, OwlDisplay::makeColor(fgColor, bgColor));
+            set(palLabelHotText, OwlDisplay::makeColor(hotColor, bgColor, A_BOLD));
+        }
+
         bool empty() const
         {
             return colors.empty();
@@ -68,3 +85,4 @@ namespace owl
 }
 
 #endif
+

@@ -11,6 +11,7 @@
 #define Uses_OwlDisplay
 #define Uses_OwlEvent
 #define Uses_OwlKey
+#define Uses_OwlColorPalette
 
 #include <Owl.h>
 #include <cctype>
@@ -93,8 +94,8 @@ void OwlButton::paint()
     }
 
     bool isFocused = getState(sfSelected);
-    attr_t btnColor = isFocused ? cItemsel : getColor();
-    attr_t hotColor = isFocused ? cItemhot : cSelhotMenu;
+    attr_t btnColor = isFocused ? mapColor(palButtonSelected, cItemsel) : mapColor(palButton, getColor());
+    attr_t hotColor = isFocused ? mapColor(palHotTextSelected, cItemhot) : mapColor(palButtonHotText, cItemhot);
 
     std::string rawTitle = getTitle();
     int visibleLen = 0;

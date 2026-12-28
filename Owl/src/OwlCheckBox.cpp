@@ -11,6 +11,7 @@
 #define Uses_OwlDisplay
 #define Uses_OwlEvent
 #define Uses_OwlKey
+#define Uses_OwlColorPalette
 
 #include <Owl.h>
 #include <cctype>
@@ -79,8 +80,12 @@ void OwlCheckBox::paint()
     }
 
     bool isFocused = getState(sfSelected);
-    attr_t rowAttr = isFocused ? cItemsel : getColor();
-    attr_t hotAttr = isFocused ? cItemhot : cSelhotMenu;
+    attr_t rowAttr = isFocused
+        ? mapColor(palFieldSelected, cItemsel)
+        : mapColor(palField, getColor());
+    attr_t hotAttr = isFocused
+        ? mapColor(palHotTextSelected, cItemhot)
+        : mapColor(palButtonHotText, cSelhotMenu);
 
     b.moveChar(kbSpace, 0, w, rowAttr);
     b.moveStr(checked ? "[x] " : "[ ] ", 0, rowAttr);

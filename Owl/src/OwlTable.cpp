@@ -11,6 +11,7 @@
 #define Uses_OwlDisplay
 #define Uses_OwlEvent
 #define Uses_OwlKey
+#define Uses_OwlColorPalette
 
 #include <Owl.h>
 #include <algorithm>
@@ -291,11 +292,13 @@ void OwlTable::paint()
     };
 
     bool isFocused = getState(sfSelected);
-    attr_t normalAttr = getColor();
+    attr_t normalAttr = mapColor(palField, getColor());
+    attr_t headerAttr = mapColor(palHeader, cMenu);
+    attr_t selRowAttr = mapColor(palFieldSelected, cItemsel);
 
     // 1. Kopregel
-    b.moveChar(kbSpace, 0, w, cMenu);
-    b.moveStr(sliceLine(buildHeaderLine()), 0, cMenu);
+    b.moveChar(kbSpace, 0, w, headerAttr);
+    b.moveStr(sliceLine(buildHeaderLine()), 0, headerAttr);
     b.writeLine(screenY, screenX, w, 1);
 
     if (h == 1)
@@ -314,7 +317,7 @@ void OwlTable::paint()
     {
         int rowIdx = topRow + i;
         bool isCurrentRow = (!rows.empty() && rowIdx == selectedRow);
-        attr_t rowAttr = isCurrentRow ? (isFocused ? cItemsel : (normalAttr | aReverse)) : normalAttr;
+        attr_t rowAttr = isCurrentRow ? (isFocused ? selRowAttr : (normalAttr | aReverse)) : normalAttr;
 
         b.moveChar(kbSpace, 0, w, rowAttr);
         if (rowIdx >= 0 && rowIdx < static_cast<int>(rows.size()))
@@ -332,7 +335,7 @@ void OwlTable::paint()
                     int visOffset = cellStart - leftCol;
                     int visLen = cellEnd - cellStart;
                     std::string cellSlice = full.substr(static_cast<size_t>(cellStart), static_cast<size_t>(visLen));
-                    b.moveStr(cellSlice, visOffset, cField | aReverse);
+                    b.moveStr(cellSlice, visOffset, normalAttr | aReverse);
                 }
             }
         }

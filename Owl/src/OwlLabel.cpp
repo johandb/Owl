@@ -9,6 +9,7 @@
 #define Uses_OwlLabel
 #define Uses_OwlWindow
 #define Uses_OwlDisplay
+#define Uses_OwlColorPalette
 
 #include <Owl.h>
 
@@ -76,8 +77,8 @@ void OwlLabel::paint()
     }
 
     OwlDisplay b;
-    attr_t normalColor = getColor();
-    attr_t hotColor = cSelhotWindow;
+    attr_t normalColor = mapColor(palText, mapColor(palBackground, cWindow));
+    attr_t hotColor = mapColor(palLabelHotText, cSelhotWindow);
 
     int col = 0;
     for (size_t i = 0; i < text.length(); ++i)

@@ -11,6 +11,7 @@
 #define Uses_OwlDisplay
 #define Uses_OwlEvent
 #define Uses_OwlKey
+#define Uses_OwlColorPalette
 
 #include <Owl.h>
 #include <cctype>
@@ -110,14 +111,14 @@ void OwlRadioButtonGroup::paint()
     }
 
     bool isFocused = getState(sfSelected);
-    attr_t normalAttr = getColor();
+    attr_t normalAttr = mapColor(palField, getColor());
 
     for (int row = 0; row < h; ++row)
     {
         bool isSelectedRow = (!options.empty() && row == selectedIndex);
         bool highlightRow = (isFocused && isSelectedRow);
-        attr_t rowAttr = highlightRow ? cItemsel : normalAttr;
-        attr_t hotAttr = highlightRow ? cItemhot : cSelhotMenu;
+        attr_t rowAttr = highlightRow ? mapColor(palFieldSelected, cItemsel) : normalAttr;
+        attr_t hotAttr = highlightRow ? mapColor(palHotTextSelected, cItemhot) : mapColor(palHotText, cSelhotMenu);
 
         b.moveChar(kbSpace, 0, w, rowAttr);
 

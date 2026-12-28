@@ -10,15 +10,27 @@
 #define __OwlInputLine
 
 #include <string>
+#include <functional>
 
 namespace owl
 {
+    enum class InputMode
+    {
+        Normal,
+        Password,
+        Numeric,         // Alleen cijfers (0-9), handig voor ID's, leeftijden, aantallen
+        NumericPassword, // Alleen cijfers, gemaskeerd (bijv. pincode)
+        Decimal          // Cijfers, optioneel minteken vooraan en één decimaalteken (. of ,)
+    };
+
     class OwlValidator;
 
     class OwlInputLine : public OwlWindow
     {
     public:
-        OwlInputLine(int x, int y, int width, int maxLen = 64);
+        using EnterCallback = std::function<void()>;
+
+        OwlInputLine(int x, int y, int width, int maxLen = 64, InputMode mode = InputMode::Normal, char maskChar = '*');
         virtual ~OwlInputLine();
 
         virtual void paint();
@@ -26,11 +38,19 @@ namespace owl
 
         void setData(const std::string& text);
         std::string getData() const;
+        int getInt(int defaultValue = 0) const;
+        double getDouble(double defaultValue = 0.0) const;
 
         virtual size_t dataSize() const override;
         virtual size_t dataAlign() const override;
         virtual void getRecord(void* rec) override;
         virtual void setRecord(const void* rec) override;
+
+        void setMode(InputMode newMode);
+        InputMode getMode() const { return mode; }
+        void setMaskChar(char ch);
+
+        void setOnEnter(EnterCallback callback);
 
         void setValidator(OwlValidator* val, bool takeOwnership = true);
         OwlValidator* getValidator() const { return validator; }
@@ -41,9 +61,14 @@ namespace owl
         int maxLen;
         int curPos;     // Positie van de cursor in de tekst
         int firstPos;   // Eerste zichtbare teken (bij horizontaal scrollen)
+
+        InputMode mode;
+        char maskChar;
         
+        EnterCallback onEnter = nullptr;
         OwlValidator* validator = nullptr;
         bool ownsValidator = false;
+        bool isValidNumericChar(char ch) const;
     };
 
 }

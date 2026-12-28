@@ -12,6 +12,7 @@
 #define Uses_OwlWindow
 #define Uses_OwlEvent
 #define Uses_OwlApplication 
+#define Uses_OwlColorPalette
 
 #include <Owl.h>
 #include <algorithm>
@@ -343,17 +344,21 @@ void OwlWindow::paint()
 {
 	OwlDisplay b;
 	OwlDimension dimension = winattr.dimension;
+	attr_t bgColor = mapColor(palBackground);
+
 	OWL_DEBUG("OwlWindow::paint : " << getTitle() << " - "
-			<< "y = " << dimension.getY() << ", "
-			<< "x = " << dimension.getX() << ", "
-			<< "h = " << dimension.getHeight() << ", "
-			<< "w = " << dimension.getWidth() << ", "
-			<< "color = " << getColor());
-	b.moveChar(kbSpace, 0, dimension.getWidth(), getColor());
+		<< "y = " << dimension.getY() << ", "
+		<< "x = " << dimension.getX() << ", "
+		<< "h = " << dimension.getHeight() << ", "
+		<< "w = " << dimension.getWidth() << ", "
+		<< "color = " << bgColor);
+
+	b.moveChar(kbSpace, 0, dimension.getWidth(), bgColor);
 	b.writeLine(dimension.getY(), dimension.getX(), dimension.getWidth(), dimension.getHeight());
-	
+
 	// Paint sub views
-	for (WL w = childList.begin(); w != childList.end(); ++w) {
+	for (WL w = childList.begin(); w != childList.end(); ++w)
+	{
 		OwlWindow* win = (*w);
 		win->paint();
 	}

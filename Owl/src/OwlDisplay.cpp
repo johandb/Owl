@@ -20,7 +20,8 @@
 
 #include <Owl.h>
 #include <clocale>
-
+#include <map>
+#include <utility>
 
 using namespace owl;
 
@@ -416,4 +417,31 @@ void OwlDisplay::writeChar(int y, int x, attr_t ch, int len)
     }
 }
 
+//--------------------------------------------------------------------
+attr_t OwlDisplay::makeColor(short fg, short bg, attr_t extraAttrs)
+{
+    if (!initialized)
+    {
+        init();
+    }
 
+    static std::map<std::pair<short, short>, short> pairCache;
+    static short nextPair = 30; // Start boven de vaste paren (1..9 en 20..26)
+
+    std::pair<short, short> key(fg, bg);
+    auto it = pairCache.find(key);
+    if (it != pairCache.end())
+    {
+        return COLOR_PAIR(it->second) | extraAttrs;
+    }
+
+    if (nextPair < COLOR_PAIRS)
+    {
+        short pairId = nextPair++;
+        init_pair(pairId, fg, bg);
+        pairCache[key] = pairId;
+        return COLOR_PAIR(pairId) | extraAttrs;
+    }
+
+    return extraAttrs;
+}

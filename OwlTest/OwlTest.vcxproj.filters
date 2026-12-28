@@ -18,7 +18,16 @@
     <Text Include="ReadMe.txt" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="OwlTestApp1.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="OwlTestApp2.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="OwlTest.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="OwlTestApp3.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
