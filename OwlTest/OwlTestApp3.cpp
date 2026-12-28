@@ -74,7 +74,8 @@ void OwlTest3::init()
 	username = new OwlInputLine(startCol + 12, startRow + 16, 28);
 	OwlLabel* m5 = new OwlLabel(startCol, startRow + 18, "Password :");
 	password = new OwlInputLine(startCol + 12, startRow + 18, 28, 28, InputMode::Password);
-	password->setOnEnter([this]() { authenticate(); });
+	password->setOnEnter(this, &OwlTest3::authenticate);
+	username->setOnEnter(password, &OwlInputLine::select);
 
 	OwlButton* loginButton = new OwlButton(startCol + 18, startRow + 20, 10, "~L~ogin", this, &OwlTest3::authenticate);
 

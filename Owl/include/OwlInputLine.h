@@ -11,6 +11,7 @@
 
 #include <string>
 #include <functional>
+#include <algorithm>
 
 namespace owl
 {
@@ -51,6 +52,56 @@ namespace owl
         void setMaskChar(char ch);
 
         void setOnEnter(EnterCallback callback);
+
+        // Specifieke overload voor methodes ZONDER parameters (lost overload-ambiguïteit op, zoals bij select())
+        // Specifieke overload voor methodes ZONDER parameters (inclusief basisklasse-methodes zoals OwlWindow::select)
+        template <typename Target, typename Owner, typename R>
+        void setOnEnter(Target* target, R(Owner::* method)())
+        {
+            if (target != nullptr && method != nullptr)
+            {
+                onEnter = [target, method]() { (target->*method)(); };
+            } else
+            {
+                onEnter = nullptr;
+            }
+        }
+
+        template <typename Target, typename Owner, typename R>
+        void setOnEnter(const Target* target, R(Owner::* method)() const)
+        {
+            if (target != nullptr && method != nullptr)
+            {
+                onEnter = [target, method]() { (target->*method)(); };
+            } else
+            {
+                onEnter = nullptr;
+            }
+        }
+
+        template <typename Target, typename Owner, typename R, typename... Params, typename... CallArgs>
+        void setOnEnter(Target* target, R(Owner::* method)(Params...), CallArgs&&... args)
+        {
+            if (target != nullptr && method != nullptr)
+            {
+                onEnter = [target, method, args...]() { (target->*method)(args...); };
+            } else
+            {
+                onEnter = nullptr;
+            }
+        }
+
+        template <typename Target, typename Owner, typename R, typename... Params, typename... CallArgs>
+        void setOnEnter(const Target* target, R(Owner::* method)(Params...) const, CallArgs&&... args)
+        {
+            if (target != nullptr && method != nullptr)
+            {
+                onEnter = [target, method, args...]() { (target->*method)(args...); };
+            } else
+            {
+                onEnter = nullptr;
+            }
+        }
 
         void setValidator(OwlValidator* val, bool takeOwnership = true);
         OwlValidator* getValidator() const { return validator; }
