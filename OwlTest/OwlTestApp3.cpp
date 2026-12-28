@@ -34,6 +34,7 @@ public:
 private:
 	OwlInputLine* username;
 	OwlInputLine* password;
+	OwlWindow* mainWindow;
 };
 
 OwlTest3::OwlTest3(OwlEnvironment* env)
@@ -49,7 +50,7 @@ void OwlTest3::init()
 {
 	int startCol = (COLS - 46) / 2;
 	int startRow = 3;
-	OwlWindow* mainWindow = new OwlWindow(0, 0, LINES, COLS, "Main");
+	mainWindow = new OwlWindow(0, 0, LINES, COLS, "Main");
 
 	OwlColorPalette pal;
 	pal.setWindowColors(cBlue); // Achtergrond blauw, tekst wit, label-hotkey ROOD op blauw!
@@ -106,11 +107,12 @@ void OwlTest3::authenticate()
 	std::string pass = password->getData();
 	if (user == "admin" && pass == "password")
 	{
+		mainWindow->close();
 		messageBox("Authentication", "Login successful!");
 	}
 	else
 	{
-		messageBox("Authentication", "Invalid username or password.");
+		messageBox("Authentication", "Invalid username or password.", OwlMessageMode::msgError);
 	}
 }
 
