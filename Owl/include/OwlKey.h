@@ -16,6 +16,7 @@
 //--------------------------------------------------------------------
 #define kbEsc		0x1b			// key escape
 #define kbTab		0x09			// key tab
+#define kbShiftTab  KEY_BTAB        // key btab
 #define kbReturn    '\r'            // Return key
 #define kbEnter		'\n'			// Enter or send
 #define kbKeyEnter  KEY_ENTER       // Enter

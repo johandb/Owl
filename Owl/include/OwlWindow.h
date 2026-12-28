@@ -94,6 +94,7 @@ public:
 
     void select();
     OwlWindow* selectNext();
+    OwlWindow* selectPrev();
     void setState(int aState, bool enable);
     bool getState(int aState) const;
 

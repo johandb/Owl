@@ -17,10 +17,14 @@
 #define Uses_OwlInputLine
 #define Uses_OwlButton
 #define Uses_OwlMessageBox
+#define Uses_OwlMenubar
 
 #include <Owl.h>
+#include <cstdlib>
 
 using namespace owl;
+
+const int cmFile = 1;
 
 class OwlTest3 : public OwlApplication
 {
@@ -30,6 +34,8 @@ public:
 
 	void init();
 	void authenticate();
+	void stop();
+	int openShell();
 
 private:
 	OwlInputLine* username;
@@ -107,13 +113,85 @@ void OwlTest3::authenticate()
 	std::string pass = password->getData();
 	if (user == "admin" && pass == "password")
 	{
-		mainWindow->close();
 		messageBox("Authentication", "Login successful!");
+		mainWindow->close();
+		mainWindow = nullptr;
+		username = nullptr;
+		password = nullptr;
+
+		OwlSubMenu& sub1 =
+			*new OwlSubMenu("~F~ile", cmFile) +
+			*new OwlMenuItem("DOS ~s~hell", this, &OwlTest3::openShell) +
+			newLine() +
+			*new OwlMenuItem("E~x~it", this, &OwlTest3::stop);
+		menuBar = new OwlMenubar(sub1);
+		getDesktop()->setMenubar(menuBar);
 	}
 	else
 	{
 		messageBox("Authentication", "Invalid username or password.", OwlMessageMode::msgError);
 	}
+}
+
+void OwlTest3::stop()
+{
+	running = false;
+}
+
+int OwlTest3::openShell()
+{
+	// 1. Huidige curses-terminalstatus opslaan en tijdelijk verlaten
+	def_prog_mode();
+	endwin();
+
+	// 2. OS-specifieke shell bepalen en starten
+#ifdef _WIN32
+	std::string shellCmd = "cmd.exe";
+	char* comspec = nullptr;
+	size_t len = 0;
+	if (_dupenv_s(&comspec, &len, "COMSPEC") == 0 && comspec != nullptr)
+	{
+		if (comspec[0] != '\0')
+		{
+			shellCmd = comspec;
+		}
+		std::free(comspec);
+	}
+#else
+	const char* shellEnv = std::getenv("SHELL");
+	std::string shellCmd = (shellEnv != nullptr && shellEnv[0] != '\0')
+		? shellEnv
+		: "/bin/sh";
+#endif
+	int exitCode = std::system(shellCmd.c_str());
+
+	// 3. Curses-terminalmodus herstellen (inclusief muisinvoer)
+	reset_prog_mode();
+	keypad(stdscr, TRUE);
+	noecho();
+	curs_set(0);
+
+#ifdef NCURSES_MOUSE_VERSION
+	mousemask(ALL_MOUSE_EVENTS | REPORT_MOUSE_POSITION, nullptr);
+#endif
+
+	// Forceer volledige heropbouw van het fysieke scherm (wis shell-resten)
+	clearok(curscr, TRUE);
+	redrawwin(stdscr);
+	werase(stdscr);
+	refresh();
+
+	// 4. Volledige Owl-desktop opnieuw tekenen
+	if (OwlApplication* app = OwlApplication::getInstance())
+	{
+		if (OwlDesktop* dt = app->getDesktop())
+		{
+			dt->show();
+		}
+	}
+	doupdate();
+
+	return exitCode;
 }
 
 int OwlTestApp3()

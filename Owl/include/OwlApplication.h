@@ -93,6 +93,7 @@ namespace owl
     protected:
         void initialize();
         bool running;
+        OwlMenubar* menuBar;
 
     private:
         static OwlApplication* instance;
@@ -102,7 +103,6 @@ namespace owl
         OwlDesktop* deskTop;
         OwlEnvironment* env;
 
-        OwlMenubar* menuBar;
         OwlStatusLine* statusLine;
 
         std::deque<OwlEvent> eventQueue;

@@ -9,6 +9,7 @@
 //-----------------------------------------------------------------------------------
 
 //-----------------------------------------------------------------------------------
+#define Uses_OwlApplication
 #define Uses_OwlMenubar
 #define Uses_OwlWindow
 #define Uses_OwlEvent
@@ -225,16 +226,24 @@ bool OwlMenubar::activateMenuItem(OwlMenuItem* item, OwlEvent* event)
 		return false;
 	}
 
-	currentItem = item;
 	active = false;
 	setState(sfSelected, false);
+	currentItem = 0;
 
 	if (item->hasAction())
 	{
+		// Teken het scherm direct met gesloten menu voordat de actie (zoals openShell) draait
+		if (OwlApplication* app = OwlApplication::getInstance())
+		{
+			if (OwlDesktop* dt = app->getDesktop())
+			{
+				dt->show();
+			}
+		}
+
 		event->clear();
 		item->executeAction();
-	}
-	else
+	} else
 	{
 		event->eventType = commandEvent;
 		event->command = item->getCmd();

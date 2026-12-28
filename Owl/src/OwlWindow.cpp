@@ -171,26 +171,36 @@ void OwlWindow::handleEvent(OwlEvent* event)
 	// 2. Broadcast naar overige children (zoals OwlLabel en niet-actieve OwlButton)
 	if (event->eventType == keyEvent)
 	{
-		for (WL it = childList.begin(); it != childList.end(); ++it)
+		if (event->key == kbTab)
 		{
-			OwlWindow* child = *it;
-			if (child != handledBy)
+			if (selectNext() != nullptr)
 			{
-				child->handleEvent(event);
-				if (event->eventType != keyEvent)
-				{
-					break;
-				}
+				event->clear();
+			}
+		} else if (event->key == kbShiftTab)
+		{
+			if (selectPrev() != nullptr)
+			{
+				event->clear();
 			}
 		}
 	}
 
-	// 3. TAB-navigatie
-	if (event->eventType == keyEvent && event->key == kbTab)
+	// 3. TAB- en Shift+TAB-navigatie (alleen binnen vensters/dialogen, niet op de desktop zelf)
+	if (event->eventType == keyEvent && parent != nullptr)
 	{
-		if (selectNext() != nullptr)
+		if (event->key == kbTab)
 		{
-			event->clear();
+			if (selectNext() != nullptr)
+			{
+				event->clear();
+			}
+		} else if (event->key == kbShiftTab)
+		{
+			if (selectPrev() != nullptr)
+			{
+				event->clear();
+			}
 		}
 	}
 }
@@ -283,6 +293,31 @@ OwlWindow* OwlWindow::selectNext()
 			if (it == childList.end())
 				it = childList.begin();
 		}
+
+		OwlWindow* candidate = *it;
+		if (candidate != nullptr && candidate->getState(sfSelectable))
+		{
+			candidate->select();
+			return candidate;
+		}
+	}
+	return nullptr;
+}
+
+//--------------------------------------------------------------------
+OwlWindow* OwlWindow::selectPrev()
+{
+	if (childList.empty())
+		return nullptr;
+
+	auto it = std::find(childList.begin(), childList.end(), current);
+
+	// Loop maximaal één keer achteruit de hele lijst door op zoek naar het vorige selecteerbare venster
+	for (size_t i = 0; i < childList.size(); ++i)
+	{
+		if (it == childList.begin() || it == childList.end())
+			it = childList.end();
+		--it;
 
 		OwlWindow* candidate = *it;
 		if (candidate != nullptr && candidate->getState(sfSelectable))

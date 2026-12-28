@@ -209,6 +209,16 @@ void OwlApplication::getEvent(OwlEvent* event)
     if (ch >= ALT_A && ch <= ALT_Z)
     {
         ch = kbAlt(static_cast<char>('a' + (ch - ALT_A)));
+        if (ch >= ALT_A && ch <= ALT_Z)
+        {
+            ch = kbAlt(static_cast<char>('a' + (ch - ALT_A)));
+        }
+#ifdef KEY_STAB
+        else if (ch == KEY_STAB)
+        {
+            ch = kbShiftTab;
+        }
+#endif    
     }
 #else
     if (ch == kbEsc)
