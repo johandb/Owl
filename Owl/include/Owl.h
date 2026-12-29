@@ -38,6 +38,11 @@
 #define INCLUDE_OWLDESKTOP_H
 #endif
 
+#ifdef Uses_OwlFrameWindow
+#define Uses_OwlWindow
+#define INCLUDE_OWLFRAMEWINDOW_H
+#endif
+
 #ifdef Uses_OwlWindow
 #define Uses_OwlEvent 
 #define INCLUDE_OWLWINDOW_H
@@ -66,13 +71,16 @@
 #define INCLUDE_OWLFRAMEWINDOW_H
 #endif
 
-#ifdef Uses_OwlFrameWindow
-#define INCLUDE_OWLFRAMEWINDOW_H
-#endif
-
 #ifdef Uses_OwlLabel
 #define Uses_OwlWindow
 #define INCLUDE_OWLLABEL_H
+#endif
+
+#ifdef Uses_OwlActionLabel
+#define Uses_OwlLabel
+#define Uses_OwlWindow
+#define INCLUDE_OWLLABEL_H
+#define INCLUDE_OWLACTIONLABEL_H
 #endif
 
 #ifdef Uses_OwlButton
@@ -113,6 +121,11 @@
 #ifdef Uses_OwlInputLine
 #define Uses_OwlWindow
 #define INCLUDE_OWLINPUTLINE_H
+#endif
+
+#ifdef Uses_OwlLine
+#define Uses_OwlWindow
+#define INCLUDE_OWLLINE_H
 #endif
 
 #ifdef Uses_OwlCalendar
@@ -202,105 +215,6 @@
 #include <OwlDisplay.h>
 #endif
 
-#if defined(INCLUDE_OWLDIMENSION_H)
-#include <OwlDimension.h>
-#endif
-
-#if defined(INCLUDE_OWLCOLORPALETTE_H)
-#include <OwlColorPalette.h>
-#endif
-
-#if defined(INCLUDE_OWLEVENT_H)
-#include <OwlEvent.h>
-#endif
-
-#if defined(INCLUDE_OWLWINDOW_H)
-#include <OwlWindow.h>
-#endif
-
-#if defined(INCLUDE_OWLBACKGROUND_H)
-#include <OwlBackground.h>
-#endif
-
-#if defined(INCLUDE_OWLFRAMEWINDOW_H)
-#include <OwlFrameWindow.h>
-#endif
-
-#if defined(INCLUDE_OWLDIALOG_H)
-#include <OwlDialog.h>
-#endif
-
-#if defined(INCLUDE_OWLEDITOR_H)
-#include <OwlEditor.h>
-#endif
-
-#if defined(INCLUDE_OWLFILEDIALOG_H)
-#include <OwlFileDialog.h>
-#endif
-
-#if defined(INCLUDE_OWLLABEL_H)
-#include <OwlLabel.h>
-#endif
-
-#if defined(INCLUDE_OWLCALENDAR_H)
-#include <OwlCalendar.h>
-#endif
-
-#if defined(INCLUDE_OWLLIST_H)
-#include <OwlList.h>
-#endif
-
-#if defined(INCLUDE_OWLTABLE_H)
-#include <OwlTable.h>
-#endif
-
-#if defined(INCLUDE_OWLSTATUSLINE_H)
-#include <OwlStatusLine.h>
-#endif
-
-#if defined(INCLUDE_OWLCHECKBOX_H)
-#include <OwlCheckBox.h>
-#endif
-
-#if defined(INCLUDE_OWLRADIOBUTTONGROUP_H)
-#include <OwlRadioButtonGroup.h>
-#endif
-
-#if defined(INCLUDE_OWLCOMBOBOX_H)
-#include <OwlComboBox.h>
-#endif
-
-#if defined(INCLUDE_OWLINPUTLINE_H)
-#define Uses_OwlValidator
-#include <OwlValidator.h>
-#include <OwlInputLine.h>
-#endif
-
-#if defined(INCLUDE_OWLBUTTON_H)
-#include <OwlButton.h>
-#endif
-
-#if defined(INCLUDE_OWLMESSAGEBOX_H)
-#include <OwlMessageBox.h>
-#endif
-
-#if defined(INCLUDE_OWLMENUBAR_H)
-#include <OwlMenubar.h>
-#endif
-
-#if defined(INCLUDE_OWLKEY_H)
-#include <OwlKey.h>
-#endif
-
-#if defined(INCLUDE_OWLDESKTOP_H)
-#include <OwlDesktop.h>
-#endif
-
-#if defined(INCLUDE_OWLAPPLICATION_H)
-#include <OwlApplication.h>
-#endif
-
-// Onderaan Owl.h, vlak voor namespace owl (ná #include <OwlApplication.h>):
 #if defined(PDC_WIDE) || (!defined(_WIN32) && (defined(_XOPEN_SOURCE_EXTENDED) || defined(NCURSES_WIDECHAR)))
 #   define OWL_WIDE_CURSES 1
 #endif
@@ -352,6 +266,112 @@ namespace owl
 
 #endif
 }
+
+#if defined(INCLUDE_OWLDIMENSION_H)
+#include <OwlDimension.h>
+#endif
+
+#if defined(INCLUDE_OWLCOLORPALETTE_H)
+#include <OwlColorPalette.h>
+#endif
+
+#if defined(INCLUDE_OWLEVENT_H)
+#include <OwlEvent.h>
+#endif
+
+#if defined(INCLUDE_OWLWINDOW_H)
+#include <OwlWindow.h>
+#endif
+
+#if defined(INCLUDE_OWLBACKGROUND_H)
+#include <OwlBackground.h>
+#endif
+
+#if defined(INCLUDE_OWLFRAMEWINDOW_H)
+#include <OwlFrameWindow.h>
+#endif
+
+#if defined(INCLUDE_OWLDIALOG_H)
+#include <OwlDialog.h>
+#endif
+
+#if defined(INCLUDE_OWLEDITOR_H)
+#include <OwlEditor.h>
+#endif
+
+#if defined(INCLUDE_OWLFILEDIALOG_H)
+#include <OwlFileDialog.h>
+#endif
+
+#if defined(INCLUDE_OWLLABEL_H)
+#include <OwlLabel.h>
+#endif
+
+#if defined(INCLUDE_OWLACTIONLABEL_H)
+#include <OwlActionLabel.h>
+#endif
+
+#if defined(INCLUDE_OWLCALENDAR_H)
+#include <OwlCalendar.h>
+#endif
+
+#if defined(INCLUDE_OWLLIST_H)
+#include <OwlList.h>
+#endif
+
+#if defined(INCLUDE_OWLTABLE_H)
+#include <OwlTable.h>
+#endif
+
+#if defined(INCLUDE_OWLSTATUSLINE_H)
+#include <OwlStatusLine.h>
+#endif
+
+#if defined(INCLUDE_OWLCHECKBOX_H)
+#include <OwlCheckBox.h>
+#endif
+
+#if defined(INCLUDE_OWLRADIOBUTTONGROUP_H)
+#include <OwlRadioButtonGroup.h>
+#endif
+
+#if defined(INCLUDE_OWLCOMBOBOX_H)
+#include <OwlComboBox.h>
+#endif
+
+#if defined(INCLUDE_OWLINPUTLINE_H)
+#define Uses_OwlValidator
+#include <OwlValidator.h>
+#include <OwlInputLine.h>
+#endif
+
+#if defined(INCLUDE_OWLLINE_H)
+#include <OwlLine.h>
+#endif
+
+#if defined(INCLUDE_OWLBUTTON_H)
+#include <OwlButton.h>
+#endif
+
+#if defined(INCLUDE_OWLMESSAGEBOX_H)
+#include <OwlMessageBox.h>
+#endif
+
+#if defined(INCLUDE_OWLMENUBAR_H)
+#include <OwlMenubar.h>
+#endif
+
+#if defined(INCLUDE_OWLKEY_H)
+#include <OwlKey.h>
+#endif
+
+#if defined(INCLUDE_OWLDESKTOP_H)
+#include <OwlDesktop.h>
+#endif
+
+#if defined(INCLUDE_OWLAPPLICATION_H)
+#include <OwlApplication.h>
+#endif
 
 #endif	/* _OWL_H */
 

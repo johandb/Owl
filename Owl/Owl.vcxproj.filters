@@ -117,6 +117,12 @@
     <ClInclude Include="include\OwlValidator.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="include\OwlLine.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\OwlActionLabel.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\OwlConfig.cpp">
@@ -195,6 +201,12 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\OwlCalendar.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\OwlLine.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\OwlActionLabel.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>

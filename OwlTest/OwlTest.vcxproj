@@ -157,6 +157,7 @@
     <Text Include="ReadMe.txt" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="ArticleView.cpp" />
     <ClCompile Include="OwlTest.cpp" />
     <ClCompile Include="OwlTestApp1.cpp">
       <AdditionalIncludeDirectories Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\OwlBtree\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
@@ -168,6 +169,9 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</ExcludedFromBuild>
     </ClCompile>
     <ClCompile Include="OwlTestApp3.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="ArticleView.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

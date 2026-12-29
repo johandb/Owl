@@ -161,6 +161,11 @@ void OwlWindow::setFocus(OwlWindow* win)
 //-----------------------------------------------------------------------------------
 void OwlWindow::handleEvent(OwlEvent* event)
 {
+	if (event == nullptr || event->eventType == noEvent)
+	{
+		return;
+	}
+
 	// 1. Eerst het actieve child-venster of control
 	OwlWindow* handledBy = current;
 	if (handledBy != nullptr)
@@ -168,20 +173,19 @@ void OwlWindow::handleEvent(OwlEvent* event)
 		handledBy->handleEvent(event);
 	}
 
-	// 2. Broadcast naar overige children (zoals OwlLabel en niet-actieve OwlButton)
-	if (event->eventType == keyEvent)
+	// 2. Broadcast naar overige children (zoals OwlLabel, OwlActionLabel en niet-actieve OwlButton)
+	if (event->eventType != noEvent)
 	{
-		if (event->key == kbTab)
+		for (WL it = childList.begin(); it != childList.end(); ++it)
 		{
-			if (selectNext() != nullptr)
+			OwlWindow* child = *it;
+			if (child != nullptr && child != handledBy)
 			{
-				event->clear();
-			}
-		} else if (event->key == kbShiftTab)
-		{
-			if (selectPrev() != nullptr)
-			{
-				event->clear();
+				child->handleEvent(event);
+				if (event->eventType == noEvent)
+				{
+					break;
+				}
 			}
 		}
 	}

@@ -21,11 +21,14 @@
 #define Uses_OwlStatusLine
 
 #include <Owl.h>
+#include "ArticleView.h"
 #include <cstdlib>
 
 using namespace owl;
 
 const int cmFile = 1;
+
+class ArticleView;
 
 class OwlTest3 : public OwlApplication
 {
@@ -37,6 +40,8 @@ public:
 	void authenticate();
 	void stop();
 	int openShell();
+
+	void showArticles();
 
 private:
 	OwlInputLine* username;
@@ -125,7 +130,13 @@ void OwlTest3::authenticate()
 			*new OwlMenuItem("DOS ~s~hell", this, &OwlTest3::openShell) +
 			newLine() +
 			*new OwlMenuItem("E~x~it", this, &OwlTest3::stop);
-		menuBar = new OwlMenubar(sub1);
+
+		OwlSubMenu& sub2 =
+			*new OwlSubMenu("~A~rticles", 0) +
+			*new OwlMenuItem("~V~iew articles ...", this, &OwlTest3::showArticles) +
+			*new OwlMenuItem("~N~ew ...", this, &OwlTest3::openShell);
+
+			menuBar = new OwlMenubar(sub1 + sub2);
 		getDesktop()->setMenubar(menuBar);
 
 		statusLine = new OwlStatusLine(getDesktop()->desktopHeight() - 1, getDesktop()->desktopWidth(), {
@@ -138,6 +149,12 @@ void OwlTest3::authenticate()
 	{
 		messageBox("Authentication", "Invalid username or password.", OwlMessageMode::msgError);
 	}
+}
+
+void OwlTest3::showArticles()
+{
+	ArticleView* artView = new ArticleView(0, 1, LINES - 2, COLS, "Articles");
+	getDesktop()->execView(artView);
 }
 
 void OwlTest3::stop()
