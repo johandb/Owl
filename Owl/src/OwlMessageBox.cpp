@@ -34,6 +34,7 @@ static OwlColorPalette paletteForMessageMode(OwlMessageMode mode)
         };
 
     case msgWarning:
+    case msgConfirm:                     // Gebruikt dezelfde opvallende gele kleurstelling als Warning
         return OwlColorPalette{
             COLOR_PAIR(25),              // palBackground: geel
             COLOR_PAIR(26),              // palBorder: zwart op geel
@@ -111,11 +112,31 @@ void OwlMessageBox::paint()
     b.moveStr(displayMsg, 0, textAttr);
     b.writeLine(y + 2, msgX, static_cast<int>(displayMsg.length()), 1);
 
-    // 2. [  OK  ] knop onderin
-    std::string okBtn = "[  OK  ]";
-    int btnX = x + (w - static_cast<int>(okBtn.length())) / 2;
-    b.moveStr(okBtn, 0, cItemsel);
-    b.writeLine(y + h - 3, btnX, static_cast<int>(okBtn.length()), 1);
+    // 2. Knoppen onderin
+    if (mode == msgConfirm)
+    {
+        std::string okBtn = "[  OK  ]"; // 8 tekens
+        std::string cancelBtn = "[Cancel]"; // 8 tekens
+        int gap = 4;
+        int totalBtnW = 8 + gap + 8; // 20 tekens breed
+        int startX = x + (w - totalBtnW) / 2;
+
+        // Geselecteerde knop krijgt cItemsel, niet-geselecteerde krijgt normale tekstkleur
+        attr_t okAttr = (selectedBtn == 0) ? cItemsel : textAttr;
+        attr_t cancelAttr = (selectedBtn == 1) ? cItemsel : textAttr;
+
+        b.moveStr(okBtn, 0, okAttr);
+        b.writeLine(y + h - 3, startX, 8, 1);
+
+        b.moveStr(cancelBtn, 0, cancelAttr);
+        b.writeLine(y + h - 3, startX + 8 + gap, 8, 1);
+    } else
+    {
+        std::string okBtn = "[  OK  ]";
+        int btnX = x + (w - static_cast<int>(okBtn.length())) / 2;
+        b.moveStr(okBtn, 0, cItemsel);
+        b.writeLine(y + h - 3, btnX, static_cast<int>(okBtn.length()), 1);
+    }
 }
 
 //--------------------------------------------------------------------
@@ -124,28 +145,65 @@ void OwlMessageBox::handleEvent(OwlEvent* event)
     if (event->eventType == mouseEvent)
     {
         OwlDimension dim = getDimensions();
-        int btnWidth = 8; // lengte van "[  OK  ]"
-        int btnX = dim.getX() + (dim.getWidth() - btnWidth) / 2;
         int btnY = dim.getY() + dim.getHeight() - 3;
 
-        if (event->mouseY == btnY &&
-            event->mouseX >= btnX &&
-            event->mouseX < btnX + btnWidth)
+        if (mode == msgConfirm)
         {
-            endModal(cmOK);
-            event->clear();
+            int gap = 4;
+            int totalBtnW = 20;
+            int startX = dim.getX() + (dim.getWidth() - totalBtnW) / 2;
+
+            if (event->mouseY == btnY)
+            {
+                if (event->mouseX >= startX && event->mouseX < startX + 8)
+                {
+                    endModal(cmOK);
+                    event->clear();
+                } else if (event->mouseX >= startX + 8 + gap && event->mouseX < startX + 20)
+                {
+                    endModal(cmCancel);
+                    event->clear();
+                }
+            }
+        } else
+        {
+            int btnWidth = 8;
+            int btnX = dim.getX() + (dim.getWidth() - btnWidth) / 2;
+
+            if (event->mouseY == btnY &&
+                event->mouseX >= btnX &&
+                event->mouseX < btnX + btnWidth)
+            {
+                endModal(cmOK);
+                event->clear();
+            }
         }
         return;
     }
 
     if (event->eventType == keyEvent)
     {
+        // Wissel tussen OK en Cancel met Tab of Pijltjestoetsen in msgConfirm-modus
+        if (mode == msgConfirm &&
+            (event->key == kbTab || event->key == kbLeft || event->key == kbRight))
+        {
+            selectedBtn = (selectedBtn == 0) ? 1 : 0;
+            paint();
+            event->clear();
+            return;
+        }
+
         if (event->key == kbEnter || event->key == kbReturn || event->key == KEY_ENTER || event->key == kbSpace)
         {
-            endModal(cmOK);
+            if (mode == msgConfirm && selectedBtn == 1)
+            {
+                endModal(cmCancel);
+            } else
+            {
+                endModal(cmOK);
+            }
             event->clear();
-        }
-        else if (event->key == kbEsc)
+        } else if (event->key == kbEsc)
         {
             endModal(cmCancel);
             event->clear();

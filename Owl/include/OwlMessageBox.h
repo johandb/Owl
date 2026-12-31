@@ -1,3 +1,11 @@
+//-----------------------------------------------------------------------------------
+// Program   : OwlMessageBox.h
+//
+// Doel      : Interface for the OwlMessageBox class
+//
+// Author    : Johan den Boer
+//-----------------------------------------------------------------------------------
+
 #if defined(Uses_OwlMessageBox) && !defined(__OwlMessageBox)
 #define __OwlMessageBox
 
@@ -9,7 +17,8 @@ namespace owl
     {
         msgInfo,
         msgWarning,
-        msgError
+        msgError,
+        msgConfirm
     };
 
     class OwlMessageBox : public OwlFrameWindow
@@ -24,12 +33,10 @@ namespace owl
     private:
         std::string message;
         OwlMessageMode mode;
+        int selectedBtn = 0; // 0 = OK, 1 = Cancel
     };
 
-    // Handige helper-functie (net zoals in Turbo Vision)
     int messageBox(const std::string& title, const std::string& message, OwlMessageMode mode = msgInfo);
-
-
 }
 
 #endif

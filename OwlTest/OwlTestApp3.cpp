@@ -1,5 +1,5 @@
 //-----------------------------------------------------------------------------------
-// Program    : OwlTest2.cpp
+// Program    : OwlTest3.cpp
 //
 // Purpose    : Test program Owl
 //
@@ -119,7 +119,6 @@ void OwlTest3::authenticate()
 	std::string pass = password->getData();
 	if (user == "admin" && pass == "password")
 	{
-		messageBox("Authentication", "Login successful!");
 		mainWindow->close();
 		mainWindow = nullptr;
 		username = nullptr;
@@ -132,9 +131,9 @@ void OwlTest3::authenticate()
 			*new OwlMenuItem("E~x~it", this, &OwlTest3::stop);
 
 		OwlSubMenu& sub2 =
-			*new OwlSubMenu("~A~rticles", 0) +
-			*new OwlMenuItem("~V~iew articles ...", this, &OwlTest3::showArticles) +
-			*new OwlMenuItem("~N~ew ...", this, &OwlTest3::openShell);
+			*new OwlSubMenu("~T~ables", 0) +
+			*new OwlMenuItem("~A~rticles ...", this, &OwlTest3::showArticles) +
+			*new OwlMenuItem("~O~rders ...", this, &OwlTest3::openShell);
 
 			menuBar = new OwlMenubar(sub1 + sub2);
 		getDesktop()->setMenubar(menuBar);
