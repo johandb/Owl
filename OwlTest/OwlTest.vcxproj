@@ -19,7 +19,7 @@
     </ProjectConfiguration>
   </ItemGroup>
   <PropertyGroup Label="Globals">
-    <ProjectGuid>{D136E977-2ADC-4B39-AF40-85A3B9DDB924}</ProjectGuid>
+    <ProjectGuid>{31C9A922-5F4E-4624-AFD1-163957B1CC05}</ProjectGuid>
     <Keyword>Win32Proj</Keyword>
     <RootNamespace>OwlTest</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
@@ -88,13 +88,13 @@
       <Optimization>Disabled</Optimization>
       <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <SDLCheck>true</SDLCheck>
-      <AdditionalIncludeDirectories>..\Owl\include;..\Owl\pdc34dllw\include;%(AdditionalIncludeDirectories);C:\Workspace\C++\OwlLib\Owl\include;C:\Workspace\C++\OwlLib\OwlBtree\include;C:\Workspace\C++\OwlLib\Owl\include;C:\Workspace\C++\OwlLib\Owl\pdc34dllw\include;C:\Workspace\C++\OwlLib\OwlBtree\include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Workspace\C++\OwlLib\OwlTest\include;..\Owl\include;C:\Workspace\C++\pdcurses\include;%(AdditionalIncludeDirectories);C:\Workspace\C++\OwlLib\Owl\include;C:\Workspace\C++\OwlLib\OwlBtree\include;C:\Workspace\C++\OwlLib\Owl\include;C:\Workspace\C++\OwlLib\Owl\pdc34dllw\include;C:\Workspace\C++\OwlLib\OwlBtree\include</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>..\$Configuration;..\Owl\pdc34dllw;%(AdditionalLibraryDirectories);..\OwlBtree\$(Configuration);C:\Workspace\C++\OwlLib\$(Configuration)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>Pdcurses.lib;Owl.lib;%(AdditionalDependencies);OwlBtree.lib</AdditionalDependencies>
+      <AdditionalLibraryDirectories>C:\Workspace\C++\OwlLib\Owl\Debug;C:\Workspace\C++\pdcurses;..\$Configuration;..\Owl\pdc34dllw;%(AdditionalLibraryDirectories);..\OwlBtree\$(Configuration);C:\Workspace\C++\OwlLib\$(Configuration)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>pdcurses.lib;Owl.lib;OwlBtree.lib;%(AdditionalDependencies);OwlBtree.lib</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -104,13 +104,13 @@
       <Optimization>Disabled</Optimization>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <SDLCheck>true</SDLCheck>
-      <AdditionalIncludeDirectories>..\Owl\include;..\Owl\pdc34dllw\include;..\OwlBtree\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Workspace\C++\OwlLib\OwlTest\include;..\Owl\include;C:\Workspace\C++\pdcurses\include;..\OwlBtree\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>..\$(Platform)\$(Configuration);..\Owl\pdc34dllw;..\OwlBtree\$(Platform)\$(Configuration);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>Pdcurses.lib;Owl.lib;OwlBtree.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>C:\Workspace\C++\OwlLib\Owl\Debug;C:\Workspace\C++\pdcurses;..\$(Platform)\$(Configuration);..\Owl\pdc34dllw;..\OwlBtree\$(Platform)\$(Configuration);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>pdcurses.lib;Owl.lib;OwlBtree.lib;OwlBtree.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
@@ -157,21 +157,15 @@
     <Text Include="ReadMe.txt" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="ArticleView.cpp" />
-    <ClCompile Include="OwlTest.cpp" />
-    <ClCompile Include="OwlTestApp1.cpp">
-      <AdditionalIncludeDirectories Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\OwlBtree\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-    </ClCompile>
-    <ClCompile Include="OwlTestApp2.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">false</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</ExcludedFromBuild>
-    </ClCompile>
-    <ClCompile Include="OwlTestApp3.cpp" />
+    <ClCompile Include="src\ArticleView.cpp" />
+    <ClCompile Include="src\OwlTest.cpp" />
+    <ClCompile Include="src\OwlTestApp1.cpp" />
+    <ClCompile Include="src\OwlTestApp2.cpp" />
+    <ClCompile Include="src\OwlTestApp3.cpp" />
+    <ClCompile Include="src\OwlTestApp4.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="ArticleView.h" />
+    <ClInclude Include="include\ArticleView.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

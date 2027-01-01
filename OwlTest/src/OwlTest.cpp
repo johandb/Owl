@@ -16,8 +16,8 @@ int OwlTestApp4();
 int main()
 {
     //OwlTestApp1();
-    OwlTestApp2(); 
-    //OwlTestApp3(); 
+    //OwlTestApp2(); 
+    OwlTestApp3(); 
     //OwlTestApp4();
 
     return 0;

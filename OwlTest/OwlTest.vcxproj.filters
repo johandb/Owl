@@ -18,24 +18,24 @@
     <Text Include="ReadMe.txt" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="OwlTestApp1.cpp">
+    <ClCompile Include="src\OwlTestApp1.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="OwlTestApp2.cpp">
+    <ClCompile Include="src\OwlTestApp2.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="OwlTest.cpp">
+    <ClCompile Include="src\OwlTest.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="OwlTestApp3.cpp">
+    <ClCompile Include="src/OwlTestApp3.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="ArticleView.cpp">
+    <ClCompile Include="src/ArticleView.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="ArticleView.h">
+    <ClInclude Include="include/ArticleView.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
